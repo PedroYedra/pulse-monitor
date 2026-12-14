@@ -22,7 +22,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 .stage:fullscreen{border-radius:0;width:100vw;height:100vh;aspect-ratio:auto}
 .top{position:absolute;left:0;right:0;top:0;height:4.6cqw;background:var(--tec);display:flex;align-items:center;gap:1.6cqw;padding:0 2cqw}
 .top img{height:2.3cqw;width:auto}
-.top .t{font:900 1.55cqw Archivo,sans-serif;letter-spacing:-.01em}
+.top .t{font:900 2.15cqw Archivo,sans-serif;letter-spacing:-.01em}
 .top .t b{font-weight:500;color:#cfe0ff}
 .top .r{margin-left:auto;display:flex;gap:1.6cqw;align-items:center;font:600 .95cqw Inter,sans-serif;color:#dbe6ff;white-space:nowrap}
 .top .clk{font:800 1.45cqw Archivo,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
@@ -115,7 +115,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 @media (max-aspect-ratio:1/1){
  .stage{aspect-ratio:9/16;width:min(100%,calc((100svh - 32px)*9/16))}
  .top .t b{display:none}.row .hz{display:none}.rg{height:5cqw}.lx2{height:3cqw}.lx2 span{font-size:2.1cqw}
- .top{height:11cqw;gap:3cqw;padding:0 4cqw}.top img{height:5cqw}.top .t{font-size:3.6cqw}.top .r span:not(.clk){display:none}.top .clk{font-size:3.6cqw}
+ .top{height:11cqw;gap:3cqw;padding:0 4cqw}.top img{height:5cqw}.top .t{font-size:4.8cqw}.top .r span:not(.clk){display:none}.top .clk{font-size:3.6cqw}
  .tick{top:11cqw;height:6cqw}.tape span{font-size:2.6cqw}
  .main{top:17cqw;bottom:6cqw;grid-template-columns:1fr;grid-template-rows:44cqw 1fr}
  .pan{padding:1cqw 4cqw 2cqw;gap:1.8cqw}
@@ -138,7 +138,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 <body>
 <div class="wrap">
  <div class="stage" id="stage">
-  <div class="top"><img src="{{LOGO}}" alt="Tecnológico de Monterrey"><div class="t">Tec World Pulse <b>· Monitor de pronósticos</b></div><div class="r"><span id="corte">Corte de datos: 11 dic 2026</span><span>Ciudad de México</span><span class="clk" id="clk">--:--</span></div></div>
+  <div class="top"><img src="{{LOGO}}" alt="Tecnológico de Monterrey"><div class="t">Tec World Pulse</div><div class="r"><span id="corte">Corte de datos: 11 dic 2026</span><span>Ciudad de México</span><span class="clk" id="clk">--:--</span></div></div>
   <div class="tick"><div class="tape" id="tape"></div></div>
   <div class="main"><div class="net"><svg class="core" id="core" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><svg id="net" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMid meet"></svg></div><div class="pan" id="pan"></div></div>
   <div class="foot"><span>Borrador · Documento no oficial, sujeto a aprobación</span><span class="lg"><span><i style="background:var(--acc)"></i>Dato observado</span><span><i style="background:repeating-linear-gradient(135deg,var(--acc) 0 3px,#0b3a4a 3px 6px)"></i>Pronóstico</span><span><i style="background:var(--up)"></i>Mejora</span><span><i style="background:var(--dn)"></i>Alerta</span></span><span id="pg">Pulse integra; las fuentes pronostican</span></div>
@@ -216,7 +216,7 @@ const L=[
  ]}
 ];
 const ROWS={};
-const OV={h:'La inversión en IA corre 16 veces más rápido que la economía, y la confianza va en sentido contrario',k:'Hoy en el monitor · seis lentes, 18 indicadores'};
+const OV={h:'La inversión en IA corre 16 veces más rápido que la economía, y la confianza va en sentido contrario',k:'Hoy en Tec World Pulse'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=t=>t==='up'?'▲':t==='dn'?'▼':'●';
 const net=document.getElementById('net'),pan=document.getElementById('pan'),pg=document.getElementById('pg');
@@ -262,10 +262,10 @@ function showOV(){
  pan.innerHTML=`<div class="ph"><div><div class="k">${OV.k}</div><h2>${OV.h}</h2></div></div><div class="wl">${L.map((l,i)=>`<div class="wr" data-i="${i}" style="animation-delay:${i*.08}s"><img src="${ICON[l.id]}" alt=""><div class="n">${esc(l.n)}</div><div class="d">${esc(l.wl)}</div><div class="v">${esc(l.kv)}</div><span class="chg ${l.kt}">${ar(l.kt)} ${esc(l.wc)}</span></div>`).join('')}</div>`;
 }
 function showL(i){const l=L[i];
- pan.innerHTML=`<div class="ph"><img src="${ICON[l.id]}" alt=""><div><div class="k">${esc(l.n)} · ${i+1} de 6</div><h2>${esc(l.h)}</h2></div></div><div class="rows">${l.r.map(r=>`<div class="row"><div><div class="lab">${esc(r.l)}</div><div class="val${r.vc?' '+r.vc:''}">${esc(r.v)}<small>${esc(r.u)}</small></div><div class="sub">${esc(r.s)}</div></div><div class="ch">${chart(r.ch)}</div><div class="meta"><span class="ty ${r.ty}">${r.ty==='d'?'Dato':r.ty==='v'?'En vivo':r.ty==='p'?'Pronóstico':'Probabilidad'}</span><span class="chg ${r.t==='n'?'':r.t}">${ar(r.t)} ${esc(r.c)}</span><span class="hz">${esc(r.hz)}</span><span class="src">${esc(r.cite)}</span></div></div>`).join('')}</div>`;
+ pan.innerHTML=`<div class="ph"><img src="${ICON[l.id]}" alt=""><div><div class="k">${esc(l.n)}</div><h2>${esc(l.h)}</h2></div></div><div class="rows">${l.r.map(r=>`<div class="row"><div><div class="lab">${esc(r.l)}</div><div class="val${r.vc?' '+r.vc:''}">${esc(r.v)}<small>${esc(r.u)}</small></div><div class="sub">${esc(r.s)}</div></div><div class="ch">${chart(r.ch)}</div><div class="meta"><span class="ty ${r.ty}">${r.ty==='d'?'Dato':r.ty==='v'?'En vivo':r.ty==='p'?'Pronóstico':'Probabilidad'}</span><span class="chg ${r.t==='n'?'':r.t}">${ar(r.t)} ${esc(r.c)}</span><span class="hz">${esc(r.hz)}</span><span class="src">${esc(r.cite)}</span></div></div>`).join('')}</div>`;
 }
 const DUR={ov:11000,l:15000};let cur=-1,t0=0,dur=DUR.ov,paused=false,raf;
-function go(i){cur=i;if(i>=0)rotate(i);drawNet(cur);if(cur<0)showOV();else showL(cur);dur=cur<0?DUR.ov:DUR.l;t0=performance.now();pg.textContent=cur<0?'Pulse integra; las fuentes pronostican':`Lente ${cur+1} de 6 · siguiente: ${cur<5?L[cur+1].n:'resumen'}`}
+function go(i){cur=i;if(i>=0)rotate(i);drawNet(cur);if(cur<0)showOV();else showL(cur);dur=cur<0?DUR.ov:DUR.l;t0=performance.now();pg.textContent=cur<0?'Pulse integra; las fuentes pronostican':`Siguiente: ${cur<5?L[cur+1].n:'resumen'}`}
 function loop(now){const e=now-t0,cd=document.getElementById('cd');if(cd){const c=2*Math.PI*cd.r.baseVal.value;cd.style.strokeDasharray=c;cd.style.strokeDashoffset=c*(1-Math.min(1,e/dur))}if(!paused&&e>=dur)go(cur>=5?-1:cur+1);if(paused)t0=now-e;raf=requestAnimationFrame(loop)}
 net.addEventListener('click',e=>{const g=e.target.closest('.nd');if(g)go(+g.dataset.i)});
 net.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+g.dataset.i)}});
@@ -290,12 +290,22 @@ const traf=n=>n>=1e6?(n/1e6).toLocaleString('es-MX')+' M+':n>=1e3?(n/1e3).toLoca
 const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
 const ZONA={MX:'México','MX-CE':'centro de México','MX-OR':'oriente de México','MX-OC':'occidente de México','MX-NE':'noreste de México','MX-NO':'norte de México','MX-NW':'noroeste de México','MX-BC':'Baja California','MX-BCS':'Baja California Sur','MX-PN':'península de Yucatán'};
 /* Cada lugar en vivo ocupa un renglón; si tiene dos fuentes, se alternan cada vez que vuelve ese lente. */
-const SLOTS=[{at:[0,1],src:['trends','wikipedia']},{at:[1,2],src:['banxico']},{at:[2,2],src:['gdelt']},{at:[3,2],src:['opensky']},{at:[4,2],src:['electricity','sismos']},{at:[5,2],src:['openalex']}];
+const SLOTS=[{at:[0,1],src:['trends','wikipedia']},{at:[0,2],src:['agi']},{at:[1,2],src:['banxico','recesion']},{at:[2,2],src:['gdelt']},{at:[3,2],src:['opensky']},{at:[4,2],src:['electricity','sismos']},{at:[5,2],src:['openalex']}];
 SLOTS.forEach(sl=>{sl.orig=L[sl.at[0]].r[sl.at[1]];sl.i=0});
 function fill(sl){const av=sl.src.map(k=>ROWS[k]).filter(Boolean);L[sl.at[0]].r[sl.at[1]]=av.length?av[sl.i%av.length]:sl.orig}
 function rotate(lens){SLOTS.forEach(sl=>{if(sl.at[0]===lens&&sl.src.filter(k=>ROWS[k]).length>1){sl.i++;fill(sl)}})}
 const mes=d=>{try{return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).replace('.','')}catch(_){return d}};
 const corto=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M':n>=1e3?Math.round(n/1e3)+' mil':String(n);
+const mesAnio=d=>{try{return new Intl.DateTimeFormat('es-MX',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).replace('.','').replace(' de ',' ')}catch(_){return d}};
+const fy=d=>{const t=new Date(d+'T00:00:00Z');return t.getUTCFullYear()+(t.getUTCMonth()+t.getUTCDate()/31)/12};
+function refProb(m,p){const y=new Date((m||p).actualizado).getFullYear();
+ if(m&&m.ok!==undefined)REF.metac_live=[`Metaculus. (${y}). <i>Pronósticos colectivos: IA general y recesión en EE. UU.</i> [Pronóstico colectivo]. Consultado el ${dia(m.actualizado)}.`,'https://www.metaculus.com/questions/3479/'];
+ if(p&&p.ok!==undefined)REF.polymarket=[`Polymarket. (${y}). <i>Mercados de predicción: IA general y recesión en EE. UU.</i> [Probabilidades de mercado]. Consultado el ${dia(p.actualizado)}.`,'https://polymarket.com/'];}
+function liveAGI(m,p){const a=m&&m.agi;if(!a)return null;refProb(m,p);const pa=p&&p.agi,lo=Math.floor(Math.min(fy(a.q1),new Date().getFullYear())),hi=Math.max(lo+6,Math.ceil(fy(a.q3)));
+ return{l:'Llegada de una IA general "débil"',v:mesAnio(a.mediana),u:'',s:`fecha mediana de ${a.pronosticadores?nf.format(a.pronosticadores)+' pronosticadores':'el pronóstico colectivo'}`,c:`Rango ${mesAnio(a.q1)}–${mesAnio(a.q3)}`,t:'n',ty:'q',hz:pa?`Contraste, Polymarket: ${Math.round(pa.prob*100)}% de que OpenAI la anuncie antes de ${pa.anio}`:'Las estimaciones cambian mucho entre años',src:'metac_live',cite:pa?'Metaculus; Polymarket (en vivo)':'Metaculus (en vivo)',ch:{k:'range',a:fy(a.q1),m:fy(a.mediana),b:fy(a.q3),lo,hi}}}
+function liveRec(m,p){const r=m&&m.recesion,pr=p&&p.recesion;if(!r&&!pr)return null;refProb(m,p);const main=r?r.prob:pr.prob,anio=(r||pr).anio,pc=Math.round(main*100);
+ return{l:`Probabilidad de recesión en EE. UU. en ${anio}`,v:String(pc),u:'%',s:r?`Pronóstico colectivo de Metaculus${r.pronosticadores?', '+nf.format(r.pronosticadores)+' personas':''}`:'Mercado de predicción Polymarket',c:r&&pr?`Polymarket: ${Math.round(pr.prob*100)}%`:'Se mueve cada hora',t:pc>=30?'dn':'n',ty:'q',hz:'Una recesión allá pega en exportaciones, remesas y empleo en México',src:r?'metac_live':'polymarket',cite:r&&pr?'Metaculus; Polymarket (en vivo)':r?'Metaculus (en vivo)':'Polymarket (en vivo)',
+  ch:{k:'meter',p:[...(r?[['Metaculus',Math.round(r.prob*100)]]:[]),...(pr?[['Polymarket',Math.round(pr.prob*100)]]:[])]}}}
 function liveWiki(d){if(!d||!d.articulos||!d.articulos.length)return null;const a=d.articulos,top=a[0],rest=a.slice(1,5),mx=Math.max(1,...rest.map(x=>x.vistas));
  REF.wiki=[`Wikimedia Foundation. (${new Date(d.actualizado).getFullYear()}). <i>Artículos más leídos de Wikipedia en español, ${mes(d.dia)}</i> [Datos]. Wikimedia REST API. Consultado el ${dia(d.actualizado)}.`,'https://pageviews.wmcloud.org/topviews/?project=es.wikipedia.org'];
  return{l:'Lo más leído ayer en Wikipedia en español',v:cut(top.titulo,26),vc:'sm',u:'',s:`${nf.format(top.vistas)} visitas en un día`,c:'Artículo n.º 1',t:'n',ty:fresco(d)?'v':'d',hz:'Lo que el mundo hispanohablante quiso entender',src:'wiki',cite:'Wikimedia (en vivo)',ch:{k:'meter',abs:1,cls:'tr',max:mx,p:rest.map(x=>[x.titulo,x.vistas,corto(x.vistas)])}}}
@@ -331,7 +341,7 @@ function liveSky(d){if(!d||d.mexico==null)return null;const h=(d.historia||[]).f
  else ch={k:'none'};
  return{l:'Aviones en el aire sobre México',v:nf.format(d.mexico),u:'ahora',s:d.mundo?`${nf.format(d.mundo)} en el aire en todo el mundo`:'Cielo de México, en tiempo real',c,t:'n',ty:fresco(d)?'v':'d',hz:'Cada avión es gente, carga y negocios en movimiento',src:'opensky',cite:'OpenSky Network (en vivo)',ch}}
 function applyLive(D){let any=false;
- [['trends',liveTrends],['wikipedia',liveWiki],['banxico',liveFix],['gdelt',liveGdelt],['opensky',liveSky],['electricity',liveElec],['sismos',liveSismos],['openalex',liveOA]].forEach(([k,f])=>{let row=null;try{row=f(D[k])}catch(_){}ROWS[k]=row;if(row)any=true});
+ [['agi',()=>liveAGI(D.metaculus,D.polymarket)],['recesion',()=>liveRec(D.metaculus,D.polymarket)],['trends',liveTrends],['wikipedia',liveWiki],['banxico',liveFix],['gdelt',liveGdelt],['opensky',liveSky],['electricity',liveElec],['sismos',liveSismos],['openalex',liveOA]].forEach(([k,f])=>{let row=null;try{row=f(D[k])}catch(_){}ROWS[k]=row;if(row)any=true});
  SLOTS.forEach(fill);
  if(any){document.getElementById('corte').textContent=`En vivo · actualizado ${hora(D.generado)}`;drawTape();drawRefs()}}
 function loadLive(){if(!window.fetch||location.protocol==='file:')return;fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D)applyLive(D)}).catch(()=>{})}

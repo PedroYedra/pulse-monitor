@@ -299,6 +299,73 @@ def banxico(token):
     return {"ok": True, "actualizado": ahora(), "serie": serie, "ultimo": serie[-1][1], "fecha": serie[-1][0]}
 
 
+# ---------- Metaculus ----------
+def _escala(x, sc):
+    """Convierte la posición interna (0 a 1) de Metaculus al valor real de la pregunta."""
+    lo, hi, z = sc["range_min"], sc["range_max"], sc.get("zero_point")
+    if z is None:
+        return lo + (hi - lo) * x
+    r = (hi - z) / (lo - z)
+    return lo + (hi - lo) * (r ** x - 1) / (r - 1)
+
+
+def _ultimo(q):
+    ag = (q.get("aggregations") or {}).get("recency_weighted") or {}
+    return ag.get("latest") or {}
+
+
+def metaculus(token):
+    if not token:
+        raise ValueError("falta el secreto METACULUS_TOKEN")
+    h = {"Authorization": f"Token {token}"}
+    base = "https://www.metaculus.com/api/posts/{}/?with_cp=true"
+    out = {"ok": True, "actualizado": ahora()}
+    q = pedir_json(base.format(3479), h)["question"]
+    lt = _ultimo(q)
+    if lt.get("centers"):
+        fecha = lambda x: datetime.fromtimestamp(_escala(x, q["scaling"]), timezone.utc).strftime("%Y-%m-%d")
+        out["agi"] = {"mediana": fecha(lt["centers"][0]), "q1": fecha(lt["interval_lower_bounds"][0]),
+                      "q3": fecha(lt["interval_upper_bounds"][0]), "pronosticadores": lt.get("forecaster_count")}
+    anio = datetime.now(timezone.utc).year + 1
+    post = pedir_json(base.format(24021), h)
+    for sq in (post.get("group_of_questions") or {}).get("questions", []):
+        if str(sq.get("label")) == str(anio):
+            lt = _ultimo(sq)
+            if lt.get("centers"):
+                out["recesion"] = {"anio": anio, "prob": lt["centers"][0], "pronosticadores": lt.get("forecaster_count")}
+    if "agi" not in out and "recesion" not in out:
+        raise ValueError("Metaculus no devolvió pronósticos (¿llave sin acceso?)")
+    return out
+
+
+# ---------- Polymarket ----------
+def _polymarket_buscar(texto, patron):
+    r = pedir_json("https://gamma-api.polymarket.com/public-search?" + urllib.parse.urlencode(
+        {"q": texto, "limit_per_type": 10, "events_status": "active"}))
+    for e in r.get("events", []):
+        for m in e.get("markets", []):
+            if m.get("closed") or not re.fullmatch(patron, (m.get("question") or "").strip(), re.I):
+                continue
+            precios = json.loads(m.get("outcomePrices") or "[]")
+            if precios:
+                return {"prob": float(precios[0]), "pregunta": m.get("question"), "slug": m.get("slug")}
+    return None
+
+
+def polymarket():
+    anio = datetime.now(timezone.utc).year
+    out = {"ok": True, "actualizado": ahora()}
+    rec = _polymarket_buscar(f"US recession by end of {anio + 1}", rf"US recession by end of {anio + 1}\??")
+    if rec:
+        out["recesion"] = dict(rec, anio=anio + 1)
+    agi = _polymarket_buscar("OpenAI announces AGI", rf"OpenAI announces it has achieved AGI before {anio + 2}\??")
+    if agi:
+        out["agi"] = dict(agi, anio=anio + 2)
+    if len(out) == 2:
+        raise ValueError("Polymarket: no encontré los mercados")
+    return out
+
+
 # ---------- armado ----------
 def leer_previo(url):
     if not url:
@@ -350,6 +417,8 @@ def main():
         "gdelt": correr("gdelt", gdelt, previo),
         "sismos": correr("sismos", sismos, previo),
         "openalex": correr("openalex", openalex, previo),
+        "metaculus": correr("metaculus", lambda: metaculus(os.environ.get("METACULUS_TOKEN", "").strip()), previo),
+        "polymarket": correr("polymarket", polymarket, previo),
         "banxico": correr("banxico", lambda: banxico(os.environ.get("BANXICO_TOKEN", "").strip()), previo),
     }
     # Si OpenSky falló, conserva su serie vieja tal cual.
@@ -366,6 +435,8 @@ def main():
     print("Sismos:", q.get("total"), "en 7 días;", q.get("ultimas_24h"), "en 24 h; mayor", q.get("mayor"))
     print("OpenAlex:", oa.get("por_anio"))
     print("Banxico FIX:", bx.get("fecha"), bx.get("ultimo"), len(bx.get("serie") or []), "días")
+    print("Metaculus:", datos["metaculus"].get("agi"), datos["metaculus"].get("recesion"), datos["metaculus"].get("error", ""))
+    print("Polymarket:", datos["polymarket"].get("agi"), datos["polymarket"].get("recesion"))
     print("OpenSky: México", o.get("mexico"), "· mundo", o.get("mundo"), "· con llave", o.get("con_llave"), "·", len(o.get("historia") or []), "puntos")
 
 
