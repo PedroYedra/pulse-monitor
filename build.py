@@ -23,6 +23,8 @@ def main():
     assert "{{" not in html, "quedó un marcador sin reemplazar"
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")
+    for extra in ("mundo.mp4", "mundo-poster.jpg"):  # video del mundo, junto a la página
+        (salida.parent / extra).write_bytes((AQUI / "assets" / extra).read_bytes())
     print("Escrito", salida)
 
 
