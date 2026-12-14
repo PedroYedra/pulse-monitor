@@ -43,6 +43,8 @@ jobs:
           ELECTRICITYMAPS_ZONE: ${{ vars.ELECTRICITYMAPS_ZONE }}
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+          BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: python actualizar_datos.py _site/data.json
 
       - uses: actions/upload-pages-artifact@v5

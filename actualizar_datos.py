@@ -4,6 +4,8 @@
 Lo corre GitHub Actions cada hora. Solo usa la biblioteca estándar de Python.
 
 Fuentes:
+  - Wikipedia (Wikimedia), GDELT, USGS (sismos) y OpenAlex: públicas, sin llave.
+  - Banco de México: tipo de cambio FIX (llave en el secreto BANXICO_TOKEN).
   - Google Trends: feed público "Tendencias del momento" de México (sin llave).
   - Electricity Maps: intensidad de carbono de la red eléctrica (llave en el
     secreto ELECTRICITYMAPS_TOKEN; zona en ELECTRICITYMAPS_ZONE, por omisión MX).
@@ -165,6 +167,131 @@ def opensky(cid, secreto):
     return out
 
 
+# ---------- Wikipedia en español ----------
+NO_ARTICULO = ("Especial:", "Wikipedia:", "Archivo:", "Ayuda:", "Categoría:", "Usuario:", "Plantilla:", "Portal:", "Anexo:")
+
+
+def wikipedia(n=8):
+    from datetime import timedelta
+    ultimo_error = None
+    for atras in (1, 2, 3):  # los datos de un día se publican al día siguiente
+        d = datetime.now(timezone.utc) - timedelta(days=atras)
+        url = f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/es.wikipedia.org/all-access/{d:%Y/%m/%d}"
+        try:
+            r = pedir_json(url)
+        except Exception as e:
+            ultimo_error = e
+            continue
+        arts = []
+        for a in (r.get("items") or [{}])[0].get("articles", []):
+            t = a.get("article", "")
+            if t in ("Wikipedia:Portada", "-", "Main_Page") or t.startswith(NO_ARTICULO):
+                continue
+            arts.append({"titulo": t.replace("_", " "), "vistas": a.get("views", 0)})
+            if len(arts) >= n:
+                break
+        if arts:
+            return {"ok": True, "actualizado": ahora(), "dia": f"{d:%Y-%m-%d}", "articulos": arts}
+    raise ValueError(f"Wikipedia sin datos: {ultimo_error}")
+
+
+# ---------- GDELT ----------
+def gdelt():
+    import time
+    q = urllib.parse.quote('("artificial intelligence" OR "inteligencia artificial")')
+    base = f"https://api.gdeltproject.org/api/v2/doc/doc?query={q}&timespan=7d&format=json&mode="
+
+    def por_dia(modo):
+        r = pedir_json(base + modo)
+        datos = (r.get("timeline") or [{}])[0].get("data", [])
+        dias = {}
+        for p in datos:
+            dias.setdefault(p["date"][:8], []).append(float(p["value"]))
+        return [[k[:4] + "-" + k[4:6] + "-" + k[6:], round(sum(v) / len(v), 4)] for k, v in sorted(dias.items())]
+
+    vol = por_dia("timelinevol")
+    time.sleep(6)  # GDELT pide una consulta cada 5 segundos
+    try:
+        tono = por_dia("timelinetone")
+    except Exception:
+        tono = []
+    if not vol:
+        raise ValueError("GDELT no devolvió datos")
+    return {"ok": True, "actualizado": ahora(), "volumen": vol, "tono": tono}
+
+
+# ---------- Sismos (USGS) ----------
+RUMBO = {"N": "N", "S": "S", "E": "E", "W": "O"}
+
+
+def lugar_es(txt):
+    m = re.match(r"(\d+) km ([NSEW]+) of (.+?), Mexico$", txt or "")
+    if m:
+        rumbo = "".join(RUMBO[c] for c in m.group(2))
+        return f"a {m.group(1)} km al {rumbo} de {m.group(3)}"
+    return (txt or "").replace(", Mexico", "").replace("offshore", "frente a").strip()
+
+
+def sismos():
+    r = pedir_json("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson")
+    ev = []
+    for f in r.get("features", []):
+        p = f.get("properties", {})
+        if "Mexico" not in (p.get("place") or ""):
+            continue
+        ev.append({"mag": p.get("mag"), "lugar": lugar_es(p.get("place")), "tiempo": p.get("time")})
+    ahora_ms = datetime.now(timezone.utc).timestamp() * 1000
+    dias = [0] * 7  # del más viejo (hace 6 días) a hoy, por bloques de 24 h
+    for e in ev:
+        k = int((ahora_ms - (e["tiempo"] or 0)) // 86_400_000)
+        if 0 <= k < 7:
+            dias[6 - k] += 1
+    mayor = max(ev, key=lambda e: e["mag"] or 0) if ev else None
+    return {"ok": True, "actualizado": ahora(), "total": len(ev), "ultimas_24h": dias[6],
+            "por_dia": dias, "mayor": mayor}
+
+
+# ---------- OpenAlex ----------
+def openalex():
+    anio = datetime.now(timezone.utc).year
+    filtro = ",".join([
+        "primary_topic.field.id:fields/14",  # Negocios, administración y contabilidad
+        "title_and_abstract.search:artificial intelligence",
+        f"publication_year:{anio - 4}-{anio}",
+    ])
+    q = {"filter": filtro, "group_by": "publication_year"}
+    llave = os.environ.get("OPENALEX_API_KEY", "").strip()
+    if llave:
+        q["api_key"] = llave
+    r = pedir_json("https://api.openalex.org/works?" + urllib.parse.urlencode(q))
+    por_anio = sorted([[int(g["key"]), g["count"]] for g in r.get("group_by", []) if str(g.get("key", "")).isdigit()])
+    if not por_anio:
+        raise ValueError("OpenAlex no devolvió conteos")
+    return {"ok": True, "actualizado": ahora(), "por_anio": por_anio}
+
+
+# ---------- Banco de México ----------
+def banxico(token):
+    if not token:
+        raise ValueError("falta el secreto BANXICO_TOKEN")
+    from datetime import timedelta
+    fin = datetime.now(timezone.utc)
+    ini = fin - timedelta(days=45)
+    url = (f"https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/"
+           f"{ini:%Y-%m-%d}/{fin:%Y-%m-%d}")
+    r = pedir_json(url, {"Bmx-Token": token, "Accept": "application/json"})
+    serie = []
+    for d in r["bmx"]["series"][0].get("datos", []):
+        try:
+            dd, mm, aa = d["fecha"].split("/")
+            serie.append([f"{aa}-{mm}-{dd}", float(d["dato"].replace(",", ""))])
+        except (ValueError, KeyError):
+            continue
+    if not serie:
+        raise ValueError("Banxico no devolvió el tipo de cambio")
+    return {"ok": True, "actualizado": ahora(), "serie": serie, "ultimo": serie[-1][1], "fecha": serie[-1][0]}
+
+
 # ---------- armado ----------
 def leer_previo(url):
     if not url:
@@ -212,6 +339,11 @@ def main():
             opensky(os.environ.get("OPENSKY_CLIENT_ID", "").strip(),
                     os.environ.get("OPENSKY_CLIENT_SECRET", "").strip()),
             previo.get("opensky"), "mexico", "historia"), previo),
+        "wikipedia": correr("wikipedia", wikipedia, previo),
+        "gdelt": correr("gdelt", gdelt, previo),
+        "sismos": correr("sismos", sismos, previo),
+        "openalex": correr("openalex", openalex, previo),
+        "banxico": correr("banxico", lambda: banxico(os.environ.get("BANXICO_TOKEN", "").strip()), previo),
     }
     # Si OpenSky falló, conserva su serie vieja tal cual.
     with open(salida, "w", encoding="utf-8") as f:
@@ -221,6 +353,12 @@ def main():
     t, e, o = datos["trends"], datos["electricity"], datos["opensky"]
     print("Trends:", ", ".join(f'{x["tema"]} ({x["trafico"]})' for x in (t.get("temas") or [])[:5]))
     print("Electricity Maps:", e.get("zona"), e.get("intensidad"), "gCO2eq/kWh;", len(e.get("historia") or []), "horas;", "renovable", e.get("renovable_pct"))
+    w, g, q, oa, bx = (datos[k] for k in ("wikipedia", "gdelt", "sismos", "openalex", "banxico"))
+    print("Wikipedia:", w.get("dia"), ", ".join(f'{x["titulo"]} ({x["vistas"]})' for x in (w.get("articulos") or [])[:5]))
+    print("GDELT volumen:", (g.get("volumen") or [])[-3:], "tono:", (g.get("tono") or [])[-2:])
+    print("Sismos:", q.get("total"), "en 7 días;", q.get("ultimas_24h"), "en 24 h; mayor", q.get("mayor"))
+    print("OpenAlex:", oa.get("por_anio"))
+    print("Banxico FIX:", bx.get("fecha"), bx.get("ultimo"), len(bx.get("serie") or []), "días")
     print("OpenSky: México", o.get("mexico"), "· mundo", o.get("mundo"), "· con llave", o.get("con_llave"), "·", len(o.get("historia") or []), "puntos")
 
 
