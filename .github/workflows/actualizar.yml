@@ -1,0 +1,59 @@
+name: Actualizar datos y publicar
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # cada hora, al minuto 17 (hora UTC)
+  workflow_dispatch:        # botón "Run workflow" para correrlo a mano
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write   # para que GitHub no apague el horario por inactividad
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Armar la página
+        run: python build.py _site/index.html
+
+      - name: Juntar datos en vivo (Google Trends, Electricity Maps, OpenSky)
+        env:
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/data.json
+          ELECTRICITYMAPS_TOKEN: ${{ secrets.ELECTRICITYMAPS_TOKEN }}
+          ELECTRICITYMAPS_ZONE: ${{ vars.ELECTRICITYMAPS_ZONE }}
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: python actualizar_datos.py _site/data.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Mantener vivo el horario
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/actualizar.yml/enable" || true

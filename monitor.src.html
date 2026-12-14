@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tec World Pulse Monitor</title>
+<meta name="claude:search" content="Monitor de pronósticos en pantalla 16:9, al estilo de una terminal de inversiones, que integra datos duros y pronósticos de fuentes especializadas bajo seis lentes de tendencias. Una red de nodos recorre los lentes sola; cada lente muestra tres indicadores con su cifra, su cambio, una gráfica, su fuente en APA 7 y una pregunta de consejo. Tiene cintillo de cotizaciones, reloj y marca de agua de borrador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE terminal financiera de pasillo: densa, exacta, cada cifra con su fuente y su "¿y qué?"
+   IDEA el monitor de un piso de remates, pero cotiza el futuro: cintillo, lista de seguimiento y paneles por lente
+   PICTURE red de seis lentes alrededor del núcleo Pulse; el nodo activo late y su anillo marca el tiempo en pantalla
+   COLOUR negro de pantalla, azul Tec #0039A6 en barra y núcleo, cian #3cc8ea como tinta principal, verde y coral solo para subir/bajar
+   TYPE Archivo 900 para cifras con números tabulares, Inter para etiquetas y fuentes
+   LAYOUT 16:9: barra, cintillo, red a la izquierda y panel a la derecha; en vertical la red arriba y el panel abajo */
+:root{color-scheme:dark;--bg:#030507;--pan:#0a0e14;--ink:#f2f5f8;--mute:#8b95a3;--dim:#4a5361;--rule:#1b222c;--tec:#0039A6;--acc:#3cc8ea;--up:#35d07f;--dn:#ff6b5e;--vio:#6a5cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.stage{container-type:inline-size;width:min(100%,calc((100svh - 32px)*16/9));aspect-ratio:16/9;margin:0 auto;background:radial-gradient(120% 90% at 22% 55%,#0a1830 0%,#04070b 55%,#030507 100%);position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px #151b24;font-family:Inter,sans-serif;user-select:none}
+.stage:fullscreen{border-radius:0;width:100vw;height:100vh;aspect-ratio:auto}
+.top{position:absolute;left:0;right:0;top:0;height:4.6cqw;background:var(--tec);display:flex;align-items:center;gap:1.6cqw;padding:0 2cqw}
+.top img{height:2.3cqw;width:auto}
+.top .t{font:900 1.55cqw Archivo,sans-serif;letter-spacing:-.01em}
+.top .t b{font-weight:500;color:#cfe0ff}
+.top .r{margin-left:auto;display:flex;gap:1.6cqw;align-items:center;font:600 .95cqw Inter,sans-serif;color:#dbe6ff;white-space:nowrap}
+.top .clk{font:800 1.45cqw Archivo,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.tick{position:absolute;left:0;right:0;top:4.6cqw;height:2.5cqw;background:#070a0f;border-bottom:1px solid var(--rule);overflow:hidden;display:flex;align-items:center}
+.tape{flex:none;display:flex;white-space:nowrap;animation:tape 95s linear infinite;will-change:transform}
+.tape span{flex:none;font:700 1.02cqw Archivo,sans-serif;padding:0 1.5cqw;border-right:1px solid var(--rule);font-variant-numeric:tabular-nums;color:#c9d1db}
+.tape span i{font-style:normal;margin-left:.6cqw}
+@keyframes tape{to{transform:translateX(-50%)}}
+.main{position:absolute;left:0;right:0;top:7.1cqw;bottom:2.6cqw;display:grid;grid-template-columns:39% 61%}
+.net{position:relative}
+.net svg{position:absolute;inset:0;width:100%;height:100%}
+.net text{font-family:Inter,sans-serif}
+.edge{stroke:#1f3a63;stroke-width:2}
+.ring{stroke:#16263d;stroke-width:1.5;fill:none;stroke-dasharray:4 8}
+.nd circle.b{fill:#0b1220;stroke:#27466f;stroke-width:2.5;transition:all .5s}
+.nd.on circle.b{fill:#0d2347;stroke:var(--acc);stroke-width:3.5}
+.nd{cursor:pointer}
+.nd .lb{fill:#c4ccd6;font-weight:600;font-size:31px}
+.nd.on .lb{fill:#fff}
+.nd .kv{fill:var(--acc);font-family:Archivo,sans-serif;font-weight:900;font-size:38px}
+.nd .kv.up{fill:var(--up)}.nd .kv.dn{fill:var(--dn)}
+.pulse{fill:none;stroke:var(--acc);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pl 2.4s ease-out infinite}
+@keyframes pl{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.cd{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.spark{fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}
+.hub circle{fill:var(--tec);stroke:#3f74d8;stroke-width:3}
+.hub text{fill:#fff;font-family:Archivo,sans-serif;font-weight:900;text-anchor:middle}
+.pan{padding:1.5cqw 2.2cqw 1.2cqw 1cqw;display:flex;flex-direction:column;gap:.9cqw}
+.ph{display:flex;gap:1.2cqw;align-items:flex-start}
+.ph img{width:4.2cqw;height:4.2cqw;flex:none;border-radius:50%;background:#0b1220}
+.ph .k{font:700 1.02cqw Inter,sans-serif;color:var(--acc)}
+.ph h2{margin:.15cqw 0 0;font:900 2.15cqw/1.08 Archivo,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+.rows{display:flex;flex-direction:column;gap:.7cqw;flex:1}
+.row{flex:1;display:grid;grid-template-columns:30% 41% 29%;gap:1.4cqw;align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:.6cqw;padding:.8cqw 1.2cqw;opacity:0;transform:translateY(.8cqw);animation:in .6s ease forwards}
+.row:nth-child(2){animation-delay:.15s}.row:nth-child(3){animation-delay:.3s}
+@keyframes in{to{opacity:1;transform:none}}
+.lab{font:600 .98cqw/1.25 Inter,sans-serif;color:var(--mute)}
+.val{font:900 2.7cqw/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:.25cqw 0 .15cqw;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val.sm{font-size:1.85cqw;line-height:1.1;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:.35cqw 0 .3cqw}.val small{font-size:1.25cqw;font-weight:800;margin-left:.3cqw;color:#c9d1db}
+.sub{font:500 .9cqw/1.3 Inter,sans-serif;color:#aab3bf}
+.chg{display:inline-block;font:800 .95cqw Archivo,sans-serif;padding:.1cqw .5cqw;border-radius:.3cqw;white-space:nowrap;background:#16304f;color:var(--acc)}
+.chg.up{background:#0f3a26;color:var(--up)}.chg.dn{background:#47181a;color:var(--dn)}
+.ch{height:100%;min-height:5cqw;display:flex;flex-direction:column;justify-content:center}
+.bars{display:flex;align-items:flex-end;gap:.7cqw;height:4.4cqw}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:800 .85cqw Archivo,sans-serif;color:#dfe5ec;font-variant-numeric:tabular-nums}
+.bars i{display:block;width:100%;border-radius:.25cqw .25cqw 0 0;background:var(--acc);margin-top:.2cqw;transform-origin:bottom;animation:gr .9s .3s ease both}
+.bars i.p{background:repeating-linear-gradient(135deg,var(--acc) 0 .25cqw,#0b3a4a .25cqw .5cqw);outline:1px dashed var(--acc);outline-offset:-1px}
+@keyframes gr{from{transform:scaleY(0)}}
+.ax{display:flex;gap:.7cqw;margin-top:.25cqw}.ax span{flex:1;text-align:center;font:600 .8cqw Inter,sans-serif;color:var(--mute)}
+.mt{display:grid;grid-template-columns:8.2cqw minmax(0,1fr) 3cqw;gap:.6cqw;align-items:center;margin:.25cqw 0;font:600 .85cqw Inter,sans-serif;color:#c4ccd6}
+.mt.tr{grid-template-columns:9cqw minmax(0,1fr) 4.4cqw;margin:.15cqw 0}.mt.tr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt.tr em{white-space:nowrap;font-size:.95cqw}.mt b{height:1.05cqw;background:#121a25;border-radius:.2cqw;overflow:hidden;display:block}
+.mt b i{display:block;height:100%;background:var(--acc);transform-origin:left;animation:gx 1s .3s ease both}
+.mt b i.alt{background:#5a6c84}
+.mt em{font:900 1.05cqw Archivo,sans-serif;font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes gx{from{transform:scaleX(0)}}
+.rg{position:relative;height:2.2cqw;background:#121a25;border-radius:.3cqw}.rg b{position:absolute;top:0;bottom:0;background:#2b3f7a;border:1px solid var(--vio);border-radius:.3cqw}.rg i{position:absolute;top:-.5cqw;bottom:-.5cqw;width:.35cqw;margin-left:-.17cqw;background:#b9b2ff;border-radius:.2cqw}.lx2{position:relative;height:1.3cqw;margin-top:.3cqw}.lx2 span{position:absolute;transform:translateX(-50%);font:600 .8cqw Inter,sans-serif;color:var(--mute)}
+.ln svg{width:100%;height:4cqw;overflow:visible}
+.ln path.a{fill:url(#ga)}.ln path.l{fill:none;stroke:var(--acc);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.ln .lx{display:flex;justify-content:space-between;font:600 .8cqw Inter,sans-serif;color:var(--mute);margin-top:.2cqw}
+.meta{display:flex;flex-direction:column;gap:.35cqw;align-items:flex-start}
+.ty{font:700 .82cqw Inter,sans-serif;padding:.12cqw .55cqw;border-radius:2cqw;border:1px solid}
+.ty.d{color:#c9d1db;border-color:#3a4554}.ty.v{color:var(--up);border-color:var(--up)}.ty.v:before{content:'';display:inline-block;width:.5cqw;height:.5cqw;border-radius:50%;background:var(--up);margin-right:.35cqw;vertical-align:.08cqw;animation:bl 1.6s ease-in-out infinite}@keyframes bl{50%{opacity:.25}}.ty.p{color:var(--acc);border-color:var(--acc)}.ty.q{color:#b9b2ff;border-color:var(--vio)}
+.hz{font:600 .9cqw/1.3 Inter,sans-serif;color:#dfe5ec}
+.src{font:500 .78cqw/1.25 Inter,sans-serif;color:var(--mute)}
+.qa{display:grid;grid-template-columns:auto 1fr;gap:1.2cqw;align-items:center;background:linear-gradient(90deg,#0d2347,#0a1424);border:1px solid #1e3d6b;border-radius:.6cqw;padding:.9cqw 1.3cqw;opacity:0;animation:in .6s .6s ease forwards}
+.qa span{font:700 .9cqw Inter,sans-serif;color:var(--acc);white-space:nowrap}
+.qa p{margin:0;font:800 1.35cqw/1.2 Archivo,sans-serif;text-wrap:balance}
+.wl{display:flex;flex-direction:column;gap:.5cqw;flex:1}
+.wr{flex:1;display:grid;grid-template-columns:3cqw 12.5cqw minmax(0,1fr) max-content 12.5cqw;gap:1cqw;align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:.6cqw;padding:.4cqw 1.1cqw;opacity:0;animation:in .5s ease forwards;cursor:pointer}
+.wr img{width:2.8cqw;height:2.8cqw}
+.wr .n{font:800 1.05cqw/1.15 Archivo,sans-serif}
+.wr .d{font:500 .92cqw/1.25 Inter,sans-serif;color:#aab3bf}
+.wr .v{font:900 1.75cqw Archivo,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr .chg{justify-self:start}
+.foot{position:absolute;left:0;right:0;bottom:0;height:2.6cqw;display:flex;align-items:center;justify-content:space-between;padding:0 2cqw;border-top:1px solid var(--rule);font:600 .82cqw Inter,sans-serif;color:var(--mute);background:#05080c}
+.foot .lg{display:flex;gap:1.2cqw;align-items:center}
+.foot .lg i{display:inline-block;width:1.4cqw;height:.7cqw;border-radius:.15cqw;margin-right:.35cqw;vertical-align:middle}
+.wm2{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-24deg);font:900 12cqw Archivo,sans-serif;color:#fff;opacity:.03;white-space:nowrap;pointer-events:none;letter-spacing:.04em}
+.refs{max-width:1200px;margin:22px auto 0;padding:0 4px;color:#9aa3ae;font-size:13px;line-height:1.5}
+.refs h3{font:800 16px Archivo,sans-serif;color:#e6ebf0;margin:0 0 8px}
+.refs ol{margin:0;padding-left:0;list-style:none;columns:2 420px;column-gap:36px}
+.refs li{break-inside:avoid;margin:0 0 8px;padding-left:2em;text-indent:-2em}
+.refs a{color:#9aa3ae;overflow-wrap:anywhere}
+.refs .note{margin-top:12px;color:#6b737e}
+@media (max-aspect-ratio:1/1){
+ .stage{aspect-ratio:9/16;width:min(100%,calc((100svh - 32px)*9/16))}
+ .top .t b{display:none}.row .hz{display:none}.rg{height:5cqw}.lx2{height:3cqw}.lx2 span{font-size:2.1cqw}
+ .top{height:11cqw;gap:3cqw;padding:0 4cqw}.top img{height:5cqw}.top .t{font-size:3.6cqw}.top .r span:not(.clk){display:none}.top .clk{font-size:3.6cqw}
+ .tick{top:11cqw;height:6cqw}.tape span{font-size:2.6cqw}
+ .main{top:17cqw;bottom:6cqw;grid-template-columns:1fr;grid-template-rows:44cqw 1fr}
+ .pan{padding:1cqw 4cqw 2cqw;gap:1.8cqw}
+ .ph img{width:9cqw;height:9cqw}.ph .k{font-size:2.6cqw}.ph h2{font-size:3.7cqw}
+ .row{grid-template-columns:1fr 1fr;gap:.6cqw 3cqw;padding:1.4cqw 3cqw;border-radius:1.5cqw}.rows{gap:1.4cqw}.row .sub{display:none}
+ .row .meta{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:1cqw 2cqw}
+ .lab{font-size:2.5cqw}.val{font-size:6cqw}.val.sm{font-size:4.4cqw}.val small{font-size:3cqw}.sub{font-size:2.3cqw}.chg{font-size:2.4cqw}
+ .bars{height:11cqw;gap:1.5cqw}.bars div{font-size:2.2cqw}.ax span{font-size:2.1cqw}.ch{min-height:11cqw}
+ .mt{grid-template-columns:15cqw 1fr 7cqw;font-size:2.1cqw}.mt.tr{grid-template-columns:17cqw 1fr 10cqw}.mt.tr em{font-size:2.3cqw}.mt b{height:2.4cqw}.mt em{font-size:2.5cqw}
+ .ln svg{height:9cqw}.ln .lx{font-size:2.1cqw}
+ .ty{font-size:2.1cqw}.hz{font-size:2.3cqw}.src{font-size:2cqw}
+ .qa{grid-template-columns:1fr;gap:.6cqw;padding:2cqw 3cqw;border-radius:1.5cqw}.qa span{font-size:2.3cqw}.qa p{font-size:3.2cqw}
+ .wr{grid-template-columns:6cqw minmax(0,1fr) 15cqw;padding:1.2cqw 2.5cqw;border-radius:1.5cqw}.wr img{width:6cqw;height:6cqw}.wr .n{font-size:2.8cqw}.wr .d{display:none}.wr .v{font-size:4cqw}.wr .chg{display:none}
+ .foot{height:6cqw;font-size:2.1cqw;padding:0 4cqw}.foot .lg,#pg{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ty.v:before{animation:none}.tape{animation:none}.pulse{animation:none;opacity:0}.row,.qa,.wr{animation:none;opacity:1;transform:none}.bars i,.mt b i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="stage" id="stage">
+  <div class="top"><img src="{{LOGO}}" alt="Tecnológico de Monterrey"><div class="t">Tec World Pulse <b>· Monitor de pronósticos</b></div><div class="r"><span id="corte">Corte de datos: 11 dic 2026</span><span>Ciudad de México</span><span class="clk" id="clk">--:--</span></div></div>
+  <div class="tick"><div class="tape" id="tape"></div></div>
+  <div class="main"><div class="net"><svg id="net" viewBox="-120 0 1240 1000" preserveAspectRatio="xMidYMid meet"></svg></div><div class="pan" id="pan"></div></div>
+  <div class="foot"><span>Borrador · Documento no oficial, sujeto a aprobación</span><span class="lg"><span><i style="background:var(--acc)"></i>Dato observado</span><span><i style="background:repeating-linear-gradient(135deg,var(--acc) 0 3px,#0b3a4a 3px 6px)"></i>Pronóstico</span><span><i style="background:var(--up)"></i>Mejora</span><span><i style="background:var(--dn)"></i>Alerta</span></span><span id="pg">Pulse integra; las fuentes pronostican</span></div>
+  <div class="wm2">BORRADOR</div>
+ </div>
+ <section class="refs"><h3>Referencias (APA 7)</h3><ol id="refs"></ol><p class="note">Cifras tal como las publica cada fuente a la fecha de corte. "Pronóstico" es la proyección de la fuente, no de Pulse. "Probabilidad" viene de un pronóstico colectivo o de la propia fuente.</p></section>
+</div>
+<script>
+{
+const ICON={cur:'{{ICON_cur}}',neg:'{{ICON_neg}}',con:'{{ICON_con}}',mov:'{{ICON_mov}}',pla:'{{ICON_pla}}',inv:'{{ICON_inv}}'};
+const REF={
+acnur:['ACNUR. (2026). <i>Mid-year trends 2026</i>. Alto Comisionado de las Naciones Unidas para los Refugiados.','https://www.unhcr.org/mid-year-trends'],
+banxico:['Banco de México. (2026, 1 de diciembre). <i>Ingresos por remesas, octubre de 2026</i> [Datos]. Reportado en Expansión.','https://expansion.mx/economia/2026/12/01/remesas-octubre-2026-banxico-crecen'],
+c3s:['Copernicus Climate Change Service. (2026, 6 de noviembre). <i>Boletín climático mensual: octubre de 2026</i>. Comisión Europea y ECMWF.','https://climate.copernicus.eu/'],
+coursera:['Coursera. (2026, 28 de septiembre). <i>Global skills report 2026</i>. Coursera Blog.','https://blog.coursera.org/global-skills-report-2026/'],
+fmi:['Fondo Monetario Internacional. (2026, 13 de octubre). <i>World economic outlook, October 2026</i>.','https://www.imf.org/en/publications/weo/issues/2026/10/13/world-economic-outlook-october-2026'],
+gartner:['Gartner. (2026, 16 de septiembre). <i>Gartner forecasts worldwide AI spending to grow 49.5% in 2026</i> [Comunicado de prensa].','https://www.gartner.com/en/newsroom/press-releases/2026-09-16-gartner-forecasts-worldwide-ai-spending-to-grow-49-point-5-percent-in-2026'],
+hai:['Stanford Institute for Human-Centered Artificial Intelligence. (2026). <i>The 2026 AI Index report</i>. Stanford University.','https://hai.stanford.edu/ai-index/2026-ai-index-report'],
+iea:['International Energy Agency. (2026). <i>Renewables 2026</i>. IEA.','https://www.iea.org/reports/renewables-2026/executive-summary'],
+mck:['McKinsey &amp; Company. (2026, 25 de agosto). <i>The state of AI in 2026: On the road to ROI</i>.','https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai'],
+met:['Met Office. (2026). <i>Mauna Loa carbon dioxide forecast for 2027</i>.','https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/seasonal-forecast/forecasts/mauna-loa-carbon-dioxide-forecast-for-2027'],
+metac:['Metaculus. (2026). <i>Date weakly general AI is publicly known</i> [Pronóstico colectivo]. Consultado el 11 de diciembre de 2026.','https://www.metaculus.com/questions/3479/date-weakly-general-ai-is-publicly-known/'],
+onu:['Naciones Unidas, Departamento de Asuntos Económicos y Sociales. (2024). <i>World population prospects 2024: Summary of results</i>.','https://www.un.org/sustainabledevelopment/blog/2024/07/press-release-wpp2024/'],
+risj:['Reuters Institute for the Study of Journalism. (2026). <i>Digital news report 2026</i>. University of Oxford.','https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/dnr-executive-summary'],
+tnw:['The Next Web. (2026, 29 de julio). <i>OpenAI hit its billion-user goal, just seven months late</i>.','https://thenextweb.com/news/chatgpt-1-billion-weekly-active-users-openai-target'],
+wef:['World Economic Forum. (2026). <i>Global risks report 2026</i> (21.ª ed.).','https://www.weforum.org/publications/global-risks-report-2026/global-risks-report-2026-key-findings']
+};
+const L=[
+{id:'cur',n:'Curiosidad humana',kv:'1,000 M',kt:'up',wc:'+150% en 17 meses',wl:'Usuarios semanales de ChatGPT',
+ h:'La curiosidad ya tiene interfaz: cerca de mil millones de personas le preguntan algo a una IA cada semana',
+ q:'Si mil millones ya preguntan, la ventaja no está en tener la herramienta. ¿Qué preguntas sabe hacer tu equipo que los demás no?',
+ r:[
+ {l:'Usuarios semanales de ChatGPT',v:'≈1,000',u:'millones',s:'jul 2026, cifras internas de OpenAI',c:'+150% en 17 meses',t:'up',ty:'d',hz:'Meta de OpenAI: fines de 2025, se alcanzó 7 meses tarde',src:'tnw',cite:'The Next Web (2026)',ch:{k:'line',p:[['feb 25',400],['oct 25',800],['feb 26',900],['jul 26',1000]]}},
+ {l:'Inscripciones a cursos de IA generativa',v:'45',u:'por minuto',s:'2026, Coursera y Udemy combinados',c:'+80% vs 2025',t:'up',ty:'d',hz:'Era de 25 por minuto en 2025',src:'coursera',cite:'Coursera (2026)',ch:{k:'bars',p:[['2025',25],['2026',45]],f:v=>v+'/min'}},
+ {l:'Llegada de una IA general "débil"',v:'ago 2027',u:'',s:'fecha mediana del pronóstico colectivo',c:'Rango sep 2026–nov 2029',t:'n',ty:'q',hz:'Las estimaciones cambian mucho entre 2027 y 2032',src:'metac',cite:'Metaculus (2026)',ch:{k:'range',a:2026.7,m:2027.6,b:2029.8,lo:2026,hi:2032}}
+ ]},
+{id:'neg',n:'Futuro de los negocios',kv:'+49.5%',kt:'up',wc:'vs 3.1% del PIB mundial',wl:'Crecimiento del gasto mundial en IA, 2026',
+ h:'El gasto mundial en IA crece 49.5% este año; la economía mundial, 3.1%',
+ q:'La IA crece 16 veces más rápido que la economía. ¿Tu plan de negocio está apostando a la curva de cuál de las dos?',
+ r:[
+ {l:'Gasto mundial en IA',v:'$2.67',u:'billones USD',s:'2026, pronóstico de septiembre',c:'+49.5% vs 2025',t:'up',ty:'p',hz:'2027: $3.64 billones (+36%)',src:'gartner',cite:'Gartner (2026)',ch:{k:'bars',p:[['2025',1.79],['2026',2.67,1],['2027',3.64,1]],f:v=>'$'+v.toFixed(2)}},
+ {l:'Crecimiento del PIB mundial',v:'3.1',u:'%',s:'2026; inflación mundial 4.7%',c:'2027: 3.4%',t:'up',ty:'p',hz:'Inflación baja a 4.1% en 2027',src:'fmi',cite:'FMI (2026)',ch:{k:'bars',p:[['2026',3.1,1],['2027',3.4,1]],f:v=>v.toFixed(1)+'%'}},
+ {l:'Crecimiento del PIB de México',v:'1.5',u:'%',s:'2026, subió desde 1.2% en julio',c:'2027: 1.8%',t:'up',ty:'p',hz:'2027 bajó una décima vs julio',src:'fmi',cite:'FMI (2026)',ch:{k:'bars',p:[['2026',1.5,1],['2027',1.8,1]],f:v=>v.toFixed(1)+'%'}}
+ ]},
+{id:'con',n:'Conversación global',kv:'37%',kt:'dn',wc:'mínimo desde 2015',wl:'Confianza en las noticias',
+ h:'Más gente se informa con chatbots de IA y menos confía en las noticias',
+ q:'Si 6 de cada 10 personas no confían en las noticias, ¿a quién le creen tus clientes cuando hablan de tu marca?',
+ r:[
+ {l:'Confianza en las noticias',v:'37',u:'%',s:'2026, promedio de 48 mercados',c:'−3 pts, mínimo desde 2015',t:'dn',ty:'d',hz:'62% teme no distinguir lo real de lo falso en línea',src:'risj',cite:'Reuters Institute (2026)',ch:{k:'meter',p:[['Confía','37'],['Teme lo falso','62']]}},
+ {l:'Se informa con chatbots de IA cada semana',v:'10',u:'%',s:'2026, global',c:'+3 pts vs 2025',t:'up',ty:'d',hz:'Redes y video (54%) ya superan a sitios de noticias (51%)',src:'risj',cite:'Reuters Institute (2026)',ch:{k:'bars',p:[['2025',7],['2026',10]],f:v=>v+'%'}},
+ {l:'Expertos que esperan 2 años turbulentos',v:'50',u:'%',s:'encuesta de percepción de riesgos',c:'57% a 10 años',t:'dn',ty:'q',hz:'Riesgo n.º 1 para 2026: confrontación geoeconómica',src:'wef',cite:'WEF (2026)',ch:{k:'meter',p:[['A 2 años','50'],['A 10 años','57']]}}
+ ]},
+{id:'mov',n:'Humanidad en movimiento',kv:'118.2 M',kt:'dn',wc:'+0.4 M vs 2025',wl:'Personas desplazadas por la fuerza',
+ h:'118 millones de personas desplazadas, y las remesas a México vuelven a crecer',
+ q:'¿Tu empresa está diseñada para clientes y talento que se quedan, o para los que se mueven?',
+ r:[
+ {l:'Personas desplazadas por la fuerza',v:'118.2',u:'millones',s:'jun 2026; 69.4 M dentro de su país',c:'+0.4 M vs 2025',t:'dn',ty:'d',hz:'41.7 M son refugiados',src:'acnur',cite:'ACNUR (2026)',ch:{k:'meter',p:[['Internos','69.4'],['Refugiados','41.7'],['Asilo','8.6']],abs:1,max:70}},
+ {l:'Remesas a México',v:'$53,255',u:'M USD',s:'ene–oct 2026',c:'+2.6% anual',t:'up',ty:'d',hz:'Octubre solo: +6.3%, tras un 2025 a la baja',src:'banxico',cite:'Banco de México (2026)',ch:{k:'bars',p:[['ene–oct 25',51894],['ene–oct 26',53255]],f:v=>'$'+(v/1000).toFixed(1)+' mil M',z:45000}},
+ {l:'Población mundial en su pico',v:'10.3',u:'mil millones',s:'a mediados de la década de 2080',c:'Desde 8.2 mil M (2024)',t:'n',ty:'p',hz:'Después, la población mundial empezará a bajar',src:'onu',cite:'ONU DESA (2024)',ch:{k:'bars',p:[['2024',8.2],['2080s',10.3,1]],f:v=>v.toFixed(1)+' mil M'}}
+ ]},
+{id:'pla',n:'Pulso del planeta',kv:'+1.75 °C',kt:'dn',wc:'el octubre más cálido',wl:'Temperatura global, octubre de 2026',
+ h:'2026 rebasará 1.5 °C y el CO₂ de 2027 subirá casi al ritmo récord',
+ q:'Si el clima ya pasó la línea de 1.5 °C, ¿tus planes de operación siguen calculados con el clima de ayer?',
+ r:[
+ {l:'Temperatura global de octubre 2026',v:'+1.75',u:'°C',s:'sobre 1850–1900; el octubre más cálido registrado',c:'2026 > 1.5 °C casi seguro',t:'dn',ty:'q',hz:'20% de probabilidad de igualar o superar 2024',src:'c3s',cite:'Copernicus (2026)',ch:{k:'meter',p:[['Pasar 1.5 °C (≥99)','99'],['Igualar 2024','20']]}},
+ {l:'CO₂ en Mauna Loa, promedio 2027',v:'432.2',u:'ppm',s:'pronóstico; pico de mayo 435.1 ppm',c:'+3.51 ppm, casi récord',t:'dn',ty:'p',hz:'Récord de alza anual: 3.57 ppm (2024)',src:'met',cite:'Met Office (2026)',ch:{k:'line',p:[['ene 26',428.2],['mar',429.9],['may',432.0],['jul',429.1],['sep',425.6]]}},
+ {l:'Nueva capacidad renovable',v:'4,800',u:'GW',s:'2026–2031',c:'+60% vs sexenio previo',t:'up',ty:'p',hz:'Solar: más de 3/4 del crecimiento',src:'iea',cite:'IEA (2026)',ch:{k:'meter',p:[['Solar (más de)','75'],['Otras fuentes','25']]}}
+ ]},
+{id:'inv',n:'Investigación en negocios',kv:'88%',kt:'up',wc:'+10 pts vs 2024',wl:'Organizaciones que ya usan IA',
+ h:'Casi todas las empresas usan IA; muy pocas la convierten en utilidades',
+ q:'Casi 9 de cada 10 usan IA y menos de 4 ven efecto en utilidades. ¿Qué hacen distinto las que sí?',
+ r:[
+ {l:'Inversión corporativa global en IA',v:'$581.7',u:'mil M USD',s:'2025',c:'+129.9% vs 2024',t:'up',ty:'d',hz:'IA generativa privada: $170.9 mil M',src:'hai',cite:'Stanford HAI (2026)',ch:{k:'bars',p:[['2024',253.1],['2025',581.7]],f:v=>'$'+Math.round(v)}},
+ {l:'Usan IA vs. ven efecto en utilidades',v:'88',u:'% vs 37%',s:'uso en al menos una función vs impacto en EBIT',c:'Brecha de 51 pts',t:'dn',ty:'d',hz:'Solo ~6% son "alto desempeño"',src:'mck',cite:'Stanford HAI (2026); McKinsey (2026)',ch:{k:'meter',p:[['Usan IA','88'],['Efecto en EBIT','37']]}},
+ {l:'Empresas grandes que escalan agentes de IA',v:'40',u:'%',s:'ingresos > $1,000 M USD',c:'+13 pts vs 2025',t:'up',ty:'d',hz:'Empresas más pequeñas: 22%, sin cambio',src:'mck',cite:'McKinsey (2026)',ch:{k:'bars',p:[['2025',27],['2026',40]],f:v=>v+'%'}}
+ ]}
+];
+const OV={h:'La inversión en IA corre 16 veces más rápido que la economía, y la confianza va en sentido contrario',k:'Hoy en el monitor · seis lentes, 18 indicadores'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=t=>t==='up'?'▲':t==='dn'?'▼':'●';
+const net=document.getElementById('net'),pan=document.getElementById('pan'),pg=document.getElementById('pg');
+const C=500,R=285,NR=60;
+const pos=L.map((_,i)=>{const a=(-90+i*60)*Math.PI/180;return{x:C+R*Math.cos(a),y:C+R*Math.sin(a),a}});
+const lblPos=p=>{const ux=Math.cos(p.a),uy=Math.sin(p.a);if(Math.abs(ux)>.3)return{x:p.x+Math.sign(ux)*(NR+34),y:p.y-30,anchor:ux>0?'start':'end'};return uy<0?{x:p.x,y:p.y-NR-118,anchor:'middle'}:{x:p.x,y:p.y+NR+58,anchor:'middle'}};
+function drawNet(cur){
+ let s='<defs><radialGradient id="hg"><stop offset="0" stop-color="#1a5ad6"/><stop offset="1" stop-color="#0039A6"/></radialGradient><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc8ea" stop-opacity=".35"/><stop offset="1" stop-color="#3cc8ea" stop-opacity="0"/></linearGradient></defs>';
+ s+=`<circle class="ring" cx="${C}" cy="${C}" r="${R}"/><circle class="ring" cx="${C}" cy="${C}" r="${R*.55}"/>`;
+ pos.forEach((p,i)=>{const q=pos[(i+1)%6];s+=`<line class="edge" style="stroke:#14243a" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`});
+ pos.forEach((p,i)=>{s+=`<line class="edge" ${i===cur?'style="stroke:#3cc8ea;stroke-width:3"':''} x1="${C}" y1="${C}" x2="${p.x}" y2="${p.y}"/>`});
+ if(cur>=0){const p=pos[cur];s+=`<circle class="spark" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${C},${C} L${p.x},${p.y}"/></circle>`}
+ else pos.forEach((p,i)=>{s+=`<circle class="spark" r="5"><animateMotion dur="2.2s" begin="${i*.3}s" repeatCount="indefinite" path="M${C},${C} L${p.x},${p.y}"/></circle>`});
+ s+=`<g class="hub"><circle cx="${C}" cy="${C}" r="92" style="fill:url(#hg)"/><text x="${C}" y="${C-6}" font-size="44">Pulse</text><text x="${C}" y="${C+32}" font-size="21" font-weight="600" style="font-family:Inter,sans-serif;fill:#cfe0ff">6 lentes · 18 datos</text></g>`;
+ L.forEach((l,i)=>{const p=pos[i],on=i===cur,r=on?NR+12:NR,lp=lblPos(p);
+  s+=`<g class="nd${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(l.n)}">`;
+  if(on)s+=`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="cd" id="cd" cx="${p.x}" cy="${p.y}" r="${r+12}" transform="rotate(-90 ${p.x} ${p.y})"/>`;
+  s+=`<circle class="b" cx="${p.x}" cy="${p.y}" r="${r}"/><image href="${ICON[l.id]}" x="${p.x-r*.78}" y="${p.y-r*.78}" width="${r*1.56}" height="${r*1.56}"/>`;
+  const words=l.n.split(' '),l1=words.slice(0,Math.ceil(words.length/2)).join(' '),l2=words.slice(Math.ceil(words.length/2)).join(' ');
+  s+=`<text class="lb" x="${lp.x}" y="${lp.y}" text-anchor="${lp.anchor}">${esc(l1)}<tspan x="${lp.x}" dy="34">${esc(l2)}</tspan><tspan class="kv ${l.kt}" x="${lp.x}" dy="42">${esc(l.kv)}</tspan></text></g>`;
+ });
+ net.innerHTML=s;
+}
+function chart(c){
+ if(c.k==='bars'){const mx=Math.max(...c.p.map(x=>x[1])),z=c.z||0;return `<div class="bars">${c.p.map(x=>`<div>${esc(c.f(x[1]))}<i class="${x[2]?'p':''}" style="height:${Math.max(6,(x[1]-z)/(mx-z)*78)}%"></i></div>`).join('')}</div><div class="ax">${c.p.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>`}
+ if(c.k==='meter'){const mx=c.max||100;return c.p.map((x,j)=>`<div class="mt${c.cls?' '+c.cls:''}"><span>${esc(x[0])}</span><b><i class="${j&&!c.abs?'alt':''}" style="width:${Math.min(100,x[1]/mx*100)}%"></i></b><em>${esc(x[2]!=null?x[2]:x[1])}${c.abs||x[2]!=null?'':'%'}</em></div>`).join('')}
+ if(c.k==='range'){const P=y=>(y-c.lo)/(c.hi-c.lo)*100,ys=[];for(let y=c.lo;y<=c.hi;y+=2)ys.push(y);return `<div class="rg"><b style="left:${P(c.a)}%;width:${P(c.b)-P(c.a)}%"></b><i style="left:${P(c.m)}%"></i></div><div class="lx2">${ys.map(y=>`<span style="left:${P(y)}%">${y}</span>`).join('')}</div>`}
+ if(c.k==='line'){const v=c.p.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),n=v.length,X=i=>i/(n-1)*100,Y=y=>36-(y-mn)/((mx-mn)||1)*32;
+  const d=v.map((y,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+  return `<div class="ln"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="a" d="${d} L100,40 L0,40Z"/><path class="l" d="${d}"/></svg><div class="lx"><span>${esc(c.p[0][0])}: ${v[0]}</span><span>${esc(c.p[n-1][0])}: ${v[n-1]}</span></div></div>`}
+ return '';
+}
+function showOV(){
+ pan.innerHTML=`<div class="ph"><div><div class="k">${OV.k}</div><h2>${OV.h}</h2></div></div><div class="wl">${L.map((l,i)=>`<div class="wr" data-i="${i}" style="animation-delay:${i*.08}s"><img src="${ICON[l.id]}" alt=""><div class="n">${esc(l.n)}</div><div class="d">${esc(l.wl)}</div><div class="v">${esc(l.kv)}</div><span class="chg ${l.kt}">${ar(l.kt)} ${esc(l.wc)}</span></div>`).join('')}</div>`;
+}
+function showL(i){const l=L[i];
+ pan.innerHTML=`<div class="ph"><img src="${ICON[l.id]}" alt=""><div><div class="k">${esc(l.n)} · ${i+1} de 6</div><h2>${esc(l.h)}</h2></div></div><div class="rows">${l.r.map(r=>`<div class="row"><div><div class="lab">${esc(r.l)}</div><div class="val${r.vc?' '+r.vc:''}">${esc(r.v)}<small>${esc(r.u)}</small></div><div class="sub">${esc(r.s)}</div></div><div class="ch">${chart(r.ch)}</div><div class="meta"><span class="ty ${r.ty}">${r.ty==='d'?'Dato':r.ty==='v'?'En vivo':r.ty==='p'?'Pronóstico':'Probabilidad'}</span><span class="chg ${r.t==='n'?'':r.t}">${ar(r.t)} ${esc(r.c)}</span><span class="hz">${esc(r.hz)}</span><span class="src">${esc(r.cite)}</span></div></div>`).join('')}</div><div class="qa"><span>La pregunta de consejo</span><p>${esc(l.q)}</p></div>`;
+}
+const DUR={ov:11000,l:15000};let cur=-1,t0=0,dur=DUR.ov,paused=false,raf;
+function go(i){cur=i;drawNet(cur);if(cur<0)showOV();else showL(cur);dur=cur<0?DUR.ov:DUR.l;t0=performance.now();pg.textContent=cur<0?'Pulse integra; las fuentes pronostican':`Lente ${cur+1} de 6 · siguiente: ${cur<5?L[cur+1].n:'resumen'}`}
+function loop(now){const e=now-t0,cd=document.getElementById('cd');if(cd){const c=2*Math.PI*cd.r.baseVal.value;cd.style.strokeDasharray=c;cd.style.strokeDashoffset=c*(1-Math.min(1,e/dur))}if(!paused&&e>=dur)go(cur>=5?-1:cur+1);if(paused)t0=now-e;raf=requestAnimationFrame(loop)}
+net.addEventListener('click',e=>{const g=e.target.closest('.nd');if(g)go(+g.dataset.i)});
+net.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+g.dataset.i)}});
+pan.addEventListener('click',e=>{const w=e.target.closest('.wr');if(w)go(+w.dataset.i)});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.nd'))return;if(e.key==='ArrowRight')go(cur>=5?-1:cur+1);else if(e.key==='ArrowLeft')go(cur<=-1?5:cur-1);else if(e.key===' '){e.preventDefault();paused=!paused}});
+const stage=document.getElementById('stage');stage.addEventListener('dblclick',()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>{})}catch(_){}});
+function drawTape(){const tk=[...L.flatMap(l=>l.r.map(r=>({n:r.l,v:r.v+(r.u.length<3?r.u:' '+r.u),t:r.t,c:r.c})))];
+const th=tk.map(x=>`<span>${esc(x.n)} <b style="color:#fff">${esc(x.v)}</b><i style="color:${x.t==='up'?'var(--up)':x.t==='dn'?'var(--dn)':'var(--acc)'}">${ar(x.t)} ${esc(x.c)}</i></span>`).join('');
+document.getElementById('tape').innerHTML=th+th}
+drawTape();
+const clk=document.getElementById('clk');const tick=()=>{try{clk.textContent=new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit',timeZone:'America/Mexico_City'}).format(new Date())}catch(_){clk.textContent=''}};tick();setInterval(tick,15000);
+function drawRefs(){const used=new Set(L.flatMap(l=>l.r.map(r=>r.src)));
+document.getElementById('refs').innerHTML=Object.entries(REF).filter(([k])=>used.has(k)).map(([,r])=>r).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(r=>`<li>${r[0]} <a href="${r[1]}">${r[1]}</a></li>`).join('')}
+drawRefs();
+/* ---- Datos en vivo: GitHub Actions escribe data.json cada hora; aquí se lee cada 15 min.
+   Si no hay data.json (archivo abierto suelto o vista previa), el monitor muestra sus datos de corte. ---- */
+const TZ='America/Mexico_City',nf=new Intl.NumberFormat('es-MX');
+const hora=d=>{try{return new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit',timeZone:TZ}).format(new Date(d))}catch(_){return ''}};
+const dia=d=>{try{return new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:TZ}).format(new Date(d))}catch(_){return ''}};
+const fresco=x=>x&&x.ok&&x.actualizado&&(Date.now()-new Date(x.actualizado))<3*3600e3;
+const traf=n=>n>=1e6?(n/1e6).toLocaleString('es-MX')+' M+':n>=1e3?(n/1e3).toLocaleString('es-MX')+' mil+':n+'+';
+const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+const ZONA={MX:'México','MX-CE':'centro de México','MX-OR':'oriente de México','MX-OC':'occidente de México','MX-NE':'noreste de México','MX-NO':'norte de México','MX-NW':'noroeste de México','MX-BC':'Baja California','MX-BCS':'Baja California Sur','MX-PN':'península de Yucatán'};
+const SLOT={trends:[0,1],opensky:[3,2],electricity:[4,2]};const ORIG={};
+for(const k in SLOT){const[a,b]=SLOT[k];ORIG[k]=L[a].r[b]}
+function put(k,row){const[a,b]=SLOT[k];L[a].r[b]=row||ORIG[k]}
+function liveTrends(d){if(!d||!d.temas||!d.temas.length)return null;const t=d.temas,top=t[0],rest=t.slice(1,5),mx=Math.max(1,...rest.map(x=>x.busquedas||0));
+ REF.gtrends=[`Google. (${new Date(d.actualizado).getFullYear()}). <i>Tendencias del momento: México</i> [Datos en tiempo real]. Google Trends. Consultado el ${dia(d.actualizado)}.`,'https://trends.google.com/trending?geo=MX'];
+ return{l:'Lo más buscado ahora en México',v:cut(top.tema,26),vc:'sm',u:'',s:`≈${traf(top.busquedas||0)} búsquedas en Google`,c:'Tema n.º 1 del momento',t:'n',ty:fresco(d)?'v':'d',hz:top.noticia?cut(top.noticia,90):`Actualizado a las ${hora(d.actualizado)}`,src:'gtrends',cite:'Google Trends (en vivo)',ch:{k:'meter',abs:1,cls:'tr',max:mx,p:rest.map(x=>[x.tema,x.busquedas||0,traf(x.busquedas||0)])}}}
+function liveElec(d){if(!d||d.intensidad==null)return null;const v=Math.round(d.intensidad),z=ZONA[d.zona]||d.zona,h=(d.historia||[]).filter(p=>p[1]!=null);if(d.fecha_dato&&(!h.length||h[h.length-1][0]!==d.fecha_dato)){h.push([d.fecha_dato,d.intensidad]);if(h.length>24)h.shift()}
+ REF.emaps=[`Electricity Maps. (${new Date(d.actualizado).getFullYear()}). <i>Intensidad de carbono de la electricidad: ${esc(z)}</i> [Datos en tiempo real]. Consultado el ${dia(d.actualizado)}.`,'https://app.electricitymaps.com/map'];
+ let c='Hora más reciente',t='n',ch;
+ if(h.length>=2){const a=h[0][1],dif=Math.round((v-a)/a*100);c=`${dif>0?'+':''}${dif}% vs hace ${h.length-1} h`;t=dif>0?'dn':dif<0?'up':'n';
+  ch={k:'line',p:h.map((p,i)=>[i?hora(p[0]):'hace '+(h.length-1)+' h',Math.round(p[1])])};ch.p[ch.p.length-1][0]='ahora'}
+ else if(d.renovable_pct!=null)ch={k:'meter',p:[['Renovable',Math.round(d.renovable_pct)],['Libre de fósiles',Math.round(d.libre_fosil_pct||0)]]};
+ else ch={k:'none'};
+ return{l:`Carbono por kWh de electricidad, ${z}`,v:nf.format(v),u:'gCO₂eq/kWh',s:d.renovable_pct!=null?`${Math.round(d.renovable_pct)}% de la electricidad es renovable ahora`:'Promedio de la red, hora más reciente',c,t,ty:fresco(d)?'v':'d',hz:'Menos gramos por kWh = electricidad más limpia',src:'emaps',cite:'Electricity Maps (en vivo)',ch}}
+function liveSky(d){if(!d||d.mexico==null)return null;const h=(d.historia||[]).filter(p=>p[1]!=null);
+ REF.opensky=[`OpenSky Network. (${new Date(d.actualizado).getFullYear()}). <i>Vectores de estado de aeronaves</i> [Datos en tiempo real]. Consultado el ${dia(d.actualizado)}.`,'https://opensky-network.org'];
+ let c='Cambia hora con hora',ch;
+ if(h.length>=3){const a=h[0][1],dif=d.mexico-a;c=`${dif>0?'+':''}${nf.format(dif)} vs hace ${h.length-1} h`;ch={k:'line',p:h.map((p,i)=>[i===h.length-1?'ahora':i?hora(p[0]):'hace '+(h.length-1)+' h',p[1]])}}
+ else if(d.mundo)ch={k:'meter',abs:1,max:d.mundo,p:[['México',d.mexico,nf.format(d.mexico)],['Mundo',d.mundo,nf.format(d.mundo)]]};
+ else ch={k:'none'};
+ return{l:'Aviones en el aire sobre México',v:nf.format(d.mexico),u:'ahora',s:d.mundo?`${nf.format(d.mundo)} en el aire en todo el mundo`:'Cielo de México, en tiempo real',c,t:'n',ty:fresco(d)?'v':'d',hz:'Cada avión es gente, carga y negocios en movimiento',src:'opensky',cite:'OpenSky Network (en vivo)',ch}}
+function applyLive(D){let any=false;
+ [['trends',liveTrends],['opensky',liveSky],['electricity',liveElec]].forEach(([k,f])=>{let row=null;try{row=f(D[k])}catch(_){}put(k,row);if(row)any=true});
+ if(any){document.getElementById('corte').textContent=`En vivo · actualizado ${hora(D.generado)}`;drawTape();drawRefs()}}
+function loadLive(){if(!window.fetch||location.protocol==='file:')return;fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D)applyLive(D)}).catch(()=>{})}
+loadLive();setInterval(loadLive,15*60e3);
+go(-1);raf=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
