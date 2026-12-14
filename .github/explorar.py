@@ -15,3 +15,4 @@ for u in ["https://www.metaculus.com/api/posts/3479/?with_cp=true","https://www.
         ag=q.get("aggregations") if isinstance(q,dict) else None
         print("==",u,st,"agg:",json.dumps(ag)[:400] if ag is not None else list(b.keys())[:15], "cp_reveal", q.get("cp_reveal_time") if isinstance(q,dict) else "")
     else: print("==",u,st,b)
+_,me=g("https://www.metaculus.com/api/users/me/");print("== is_bot",me.get("is_bot") if isinstance(me,dict) else me)
