@@ -225,7 +225,7 @@ const core=document.getElementById('core');
 function layout(){const b=net.getBoundingClientRect();let H=b.width>0?VW*b.height/b.width:1000;H=Math.max(1000,Math.min(1700,H||1000));VH=H;CY=H/2;RY=Math.max(285,Math.min(490,H/2-285));
  pos=L.map((_,i)=>{const a=(-90+i*60)*Math.PI/180;return{x:C+RX*Math.cos(a),y:CY+RY*Math.sin(a),a}});
  const vb=`${X0} 0 ${VW} ${H}`;net.setAttribute('viewBox',vb);core.setAttribute('viewBox',vb);
- core.innerHTML=`<defs><radialGradient id="veil"><stop offset=".45" stop-color="#0039A6" stop-opacity=".15"/><stop offset=".85" stop-color="#0039A6" stop-opacity=".55"/><stop offset="1" stop-color="#0039A6" stop-opacity=".9"/></radialGradient></defs>
+ core.innerHTML=`<defs><radialGradient id="veil"><stop offset=".6" stop-color="#0039A6" stop-opacity="0"/><stop offset=".88" stop-color="#0039A6" stop-opacity=".35"/><stop offset="1" stop-color="#0039A6" stop-opacity=".9"/></radialGradient></defs>
  <ellipse class="ring" cx="${C}" cy="${CY}" rx="${RX}" ry="${RY}"/>
  <foreignObject x="${C-HR}" y="${CY-HR}" width="${2*HR}" height="${2*HR}"><div class="globe"><video src="mundo.mp4" poster="mundo-poster.jpg" autoplay muted loop playsinline disablepictureinpicture></video></div></foreignObject>
  <circle cx="${C}" cy="${CY}" r="${HR}" fill="url(#veil)" stroke="#3f74d8" stroke-width="3"/>
@@ -239,7 +239,7 @@ function drawNet(cur){
  pos.forEach((p,i)=>{const a=rim(p,HR+32);s+=`<line class="edge" ${i===cur?'style="stroke:#3cc8ea;stroke-width:3"':''} x1="${a.x}" y1="${a.y}" x2="${p.x}" y2="${p.y}"/>`});
  if(cur>=0){const p=pos[cur],a=rim(p,HR+32);s+=`<circle class="spark" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`}
  else pos.forEach((p,i)=>{const a=rim(p,HR+32);s+=`<circle class="spark" r="5"><animateMotion dur="2.2s" begin="${i*.3}s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`});
- s+=`<circle class="beat" cx="${C}" cy="${CY}" r="${HR}"/><g class="hub"><text x="${C}" y="${CY+4}" font-size="72">Pulse</text><text x="${C}" y="${CY+46}" font-size="24" font-weight="600" style="font-family:Inter,sans-serif;fill:#e3edff">6 lentes · 18 datos</text></g>`;
+ s+=`<circle class="beat" cx="${C}" cy="${CY}" r="${HR}"/>`;
  L.forEach((l,i)=>{const p=pos[i],on=i===cur,r=on?NR+12:NR,lp=lblPos(p);
   s+=`<g class="nd${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(l.n)}">`;
   if(on)s+=`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="cd" id="cd" cx="${p.x}" cy="${p.y}" r="${r+12}" transform="rotate(-90 ${p.x} ${p.y})"/>`;
