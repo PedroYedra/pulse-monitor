@@ -202,7 +202,14 @@ def gdelt():
     base = f"https://api.gdeltproject.org/api/v2/doc/doc?query={q}&timespan=7d&format=json&mode="
 
     def por_dia(modo):
-        r = pedir_json(base + modo)
+        for intento in range(4):  # GDELT responde 429 si la IP compartida ya consultó hace poco
+            try:
+                r = pedir_json(base + modo)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or intento == 3:
+                    raise
+                time.sleep(12 * (intento + 1))
         datos = (r.get("timeline") or [{}])[0].get("data", [])
         dias = {}
         for p in datos:
