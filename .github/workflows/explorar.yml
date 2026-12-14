@@ -1,0 +1,11 @@
+name: Explorar fuentes (temporal)
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/explorar.py
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
