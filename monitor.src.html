@@ -34,9 +34,6 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 .main{position:absolute;left:0;right:0;top:7.1cqw;bottom:2.6cqw;display:grid;grid-template-columns:39% 61%}
 .net{position:relative}
 .net svg{position:absolute;inset:0;width:100%;height:100%}
-.globe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
-.globe video{width:118%;height:auto;max-width:none;flex:none;opacity:.7;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(closest-side,#000 38%,transparent 72%);mask-image:radial-gradient(closest-side,#000 38%,transparent 72%);filter:saturate(1.15)}
-.globe:not(.ok){display:none}
 .net text{font-family:Inter,sans-serif}
 .edge{stroke:#1f3a63;stroke-width:2}
 .ring{stroke:#16263d;stroke-width:1.5;fill:none;stroke-dasharray:4 8}
@@ -52,7 +49,11 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 @keyframes pl{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
 .cd{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
 .spark{fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}
-.hub circle{fill:var(--tec);stroke:#3f74d8;stroke-width:3}.hub circle.g{fill-opacity:.72}
+.hub text{paint-order:stroke;stroke:#021a4d;stroke-width:6px;stroke-linejoin:round}
+.core .r1,.core .r2{fill:none;transform-box:fill-box;transform-origin:center}.core .r1{stroke:#3cc8ea;stroke-width:2;stroke-dasharray:3 11;opacity:.8;animation:spin 60s linear infinite}.core .r2{stroke:#3f74d8;stroke-width:3;stroke-dasharray:90 22 8 22;opacity:.9;animation:spin 90s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.globe{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0a2a6e}.globe video{width:100%;height:100%;object-fit:cover;transform:scale(1.42);display:block}
+.beat{fill:none;stroke:#3cc8ea;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:beat 1.4s ease-out forwards}@keyframes beat{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}
 .hub text{fill:#fff;font-family:Archivo,sans-serif;font-weight:900;text-anchor:middle}
 .pan{padding:1.5cqw 2.2cqw 1.2cqw 1cqw;display:flex;flex-direction:column;gap:.9cqw}
 .ph{display:flex;gap:1.2cqw;align-items:flex-start}
@@ -131,7 +132,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
  .nd .ks,.nd .ksr{display:none}
  .foot{height:6cqw;font-size:2.1cqw;padding:0 4cqw}.foot .lg,#pg{display:none}
 }
-@media (prefers-reduced-motion:reduce){.globe{display:none}.ty.v:before{animation:none}.tape{animation:none}.pulse{animation:none;opacity:0}.row,.qa,.wr{animation:none;opacity:1;transform:none}.bars i,.mt b i{animation:none}}
+@media (prefers-reduced-motion:reduce){.core .r1,.core .r2,.beat{animation:none}.beat{display:none}.ty.v:before{animation:none}.tape{animation:none}.pulse{animation:none;opacity:0}.row,.qa,.wr{animation:none;opacity:1;transform:none}.bars i,.mt b i{animation:none}}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
  <div class="stage" id="stage">
   <div class="top"><img src="{{LOGO}}" alt="Tecnológico de Monterrey"><div class="t">Tec World Pulse <b>· Monitor de pronósticos</b></div><div class="r"><span id="corte">Corte de datos: 11 dic 2026</span><span>Ciudad de México</span><span class="clk" id="clk">--:--</span></div></div>
   <div class="tick"><div class="tape" id="tape"></div></div>
-  <div class="main"><div class="net"><div class="globe" aria-hidden="true"><video src="mundo.mp4" poster="mundo-poster.jpg" autoplay muted loop playsinline disablepictureinpicture></video></div><svg id="net" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMid meet"></svg></div><div class="pan" id="pan"></div></div>
+  <div class="main"><div class="net"><svg class="core" id="core" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><svg id="net" viewBox="-150 0 1300 1000" preserveAspectRatio="xMidYMid meet"></svg></div><div class="pan" id="pan"></div></div>
   <div class="foot"><span>Borrador · Documento no oficial, sujeto a aprobación</span><span class="lg"><span><i style="background:var(--acc)"></i>Dato observado</span><span><i style="background:repeating-linear-gradient(135deg,var(--acc) 0 3px,#0b3a4a 3px 6px)"></i>Pronóstico</span><span><i style="background:var(--up)"></i>Mejora</span><span><i style="background:var(--dn)"></i>Alerta</span></span><span id="pg">Pulse integra; las fuentes pronostican</span></div>
   <div class="wm2">BORRADOR</div>
  </div>
@@ -219,17 +220,26 @@ const OV={h:'La inversión en IA corre 16 veces más rápido que la economía, y
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=t=>t==='up'?'▲':t==='dn'?'▼':'●';
 const net=document.getElementById('net'),pan=document.getElementById('pan'),pg=document.getElementById('pg');
-const C=500,R=285,NR=60;
-const pos=L.map((_,i)=>{const a=(-90+i*60)*Math.PI/180;return{x:C+R*Math.cos(a),y:C+R*Math.sin(a),a}});
-const lblPos=p=>{const ux=Math.cos(p.a),uy=Math.sin(p.a);if(Math.abs(ux)>.3)return{x:p.x+Math.sign(ux)*(NR+34),y:p.y-30,anchor:ux>0?'start':'end'};return uy<0?{x:p.x,y:p.y-NR-185,anchor:'middle'}:{x:p.x,y:p.y+NR+58,anchor:'middle'}};
+const NR=60,HR=150,VW=1300,X0=-150,C=500;let VH=1000,CY=500,RX=300,RY=285,pos=[];
+const core=document.getElementById('core');
+function layout(){const b=net.getBoundingClientRect();let H=b.width>0?VW*b.height/b.width:1000;H=Math.max(1000,Math.min(1700,H||1000));VH=H;CY=H/2;RY=Math.max(285,Math.min(490,H/2-285));
+ pos=L.map((_,i)=>{const a=(-90+i*60)*Math.PI/180;return{x:C+RX*Math.cos(a),y:CY+RY*Math.sin(a),a}});
+ const vb=`${X0} 0 ${VW} ${H}`;net.setAttribute('viewBox',vb);core.setAttribute('viewBox',vb);
+ core.innerHTML=`<defs><radialGradient id="veil"><stop offset=".45" stop-color="#0039A6" stop-opacity=".15"/><stop offset=".85" stop-color="#0039A6" stop-opacity=".55"/><stop offset="1" stop-color="#0039A6" stop-opacity=".9"/></radialGradient></defs>
+ <ellipse class="ring" cx="${C}" cy="${CY}" rx="${RX}" ry="${RY}"/>
+ <foreignObject x="${C-HR}" y="${CY-HR}" width="${2*HR}" height="${2*HR}"><div class="globe"><video src="mundo.mp4" poster="mundo-poster.jpg" autoplay muted loop playsinline disablepictureinpicture></video></div></foreignObject>
+ <circle cx="${C}" cy="${CY}" r="${HR}" fill="url(#veil)" stroke="#3f74d8" stroke-width="3"/>
+ <circle class="r1" cx="${C}" cy="${CY}" r="${HR+16}"/><circle class="r2" cx="${C}" cy="${CY}" r="${HR+30}"/>`;
+ const v=core.querySelector('video');if(v){v.muted=true;const pl=v.play&&v.play();if(pl&&pl.catch)pl.catch(()=>{})}}
+const lblPos=p=>{const ux=Math.cos(p.a),uy=Math.sin(p.a);if(Math.abs(ux)>.3)return{x:p.x+Math.sign(ux)*(NR+34),y:p.y-30,anchor:ux>0?'start':'end'};return uy<0?{x:p.x,y:p.y-NR-(matchMedia('(max-aspect-ratio:1/1)').matches?118:185),anchor:'middle'}:{x:p.x,y:p.y+NR+58,anchor:'middle'}};
+const rim=(p,k)=>{const dx=p.x-C,dy=p.y-CY,d=Math.hypot(dx,dy);return{x:C+dx/d*k,y:CY+dy/d*k}};
 function drawNet(cur){
- let s='<defs><radialGradient id="hg"><stop offset="0" stop-color="#1a5ad6"/><stop offset="1" stop-color="#0039A6"/></radialGradient><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc8ea" stop-opacity=".35"/><stop offset="1" stop-color="#3cc8ea" stop-opacity="0"/></linearGradient></defs>';
- s+=`<circle class="ring" cx="${C}" cy="${C}" r="${R}"/><circle class="ring" cx="${C}" cy="${C}" r="${R*.55}"/>`;
+ let s='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc8ea" stop-opacity=".35"/><stop offset="1" stop-color="#3cc8ea" stop-opacity="0"/></linearGradient></defs>';
  pos.forEach((p,i)=>{const q=pos[(i+1)%6];s+=`<line class="edge" style="stroke:#14243a" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`});
- pos.forEach((p,i)=>{s+=`<line class="edge" ${i===cur?'style="stroke:#3cc8ea;stroke-width:3"':''} x1="${C}" y1="${C}" x2="${p.x}" y2="${p.y}"/>`});
- if(cur>=0){const p=pos[cur];s+=`<circle class="spark" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${C},${C} L${p.x},${p.y}"/></circle>`}
- else pos.forEach((p,i)=>{s+=`<circle class="spark" r="5"><animateMotion dur="2.2s" begin="${i*.3}s" repeatCount="indefinite" path="M${C},${C} L${p.x},${p.y}"/></circle>`});
- s+=`<g class="hub"><circle class="g" cx="${C}" cy="${C}" r="92" style="fill:url(#hg)"/><text x="${C}" y="${C-6}" font-size="44">Pulse</text><text x="${C}" y="${C+32}" font-size="21" font-weight="600" style="font-family:Inter,sans-serif;fill:#cfe0ff">6 lentes · 18 datos</text></g>`;
+ pos.forEach((p,i)=>{const a=rim(p,HR+32);s+=`<line class="edge" ${i===cur?'style="stroke:#3cc8ea;stroke-width:3"':''} x1="${a.x}" y1="${a.y}" x2="${p.x}" y2="${p.y}"/>`});
+ if(cur>=0){const p=pos[cur],a=rim(p,HR+32);s+=`<circle class="spark" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`}
+ else pos.forEach((p,i)=>{const a=rim(p,HR+32);s+=`<circle class="spark" r="5"><animateMotion dur="2.2s" begin="${i*.3}s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`});
+ s+=`<circle class="beat" cx="${C}" cy="${CY}" r="${HR}"/><g class="hub"><text x="${C}" y="${CY+4}" font-size="72">Pulse</text><text x="${C}" y="${CY+46}" font-size="24" font-weight="600" style="font-family:Inter,sans-serif;fill:#e3edff">6 lentes · 18 datos</text></g>`;
  L.forEach((l,i)=>{const p=pos[i],on=i===cur,r=on?NR+12:NR,lp=lblPos(p);
   s+=`<g class="nd${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(l.n)}">`;
   if(on)s+=`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="cd" id="cd" cx="${p.x}" cy="${p.y}" r="${r+12}" transform="rotate(-90 ${p.x} ${p.y})"/>`;
@@ -305,8 +315,8 @@ function applyLive(D){let any=false;
  if(any){document.getElementById('corte').textContent=`En vivo · actualizado ${hora(D.generado)}`;drawTape();drawRefs()}}
 function loadLive(){if(!window.fetch||location.protocol==='file:')return;fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D)applyLive(D)}).catch(()=>{})}
 loadLive();setInterval(loadLive,15*60e3);
-{const gv=document.querySelector('.globe video');if(gv){gv.addEventListener('loadeddata',()=>gv.parentNode.classList.add('ok'),{once:true});if(gv.readyState>=2)gv.parentNode.classList.add('ok')}}
-go(-1);raf=requestAnimationFrame(loop);
+layout();go(-1);raf=requestAnimationFrame(loop);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();drawNet(cur)},200)});
 }
 </script>
 </body>
