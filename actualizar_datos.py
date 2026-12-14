@@ -218,6 +218,10 @@ def main():
         json.dump(datos, f, ensure_ascii=False, indent=1)
     estados = {k: v.get("ok") for k, v in datos.items() if isinstance(v, dict)}
     print("Listo:", json.dumps(estados))
+    t, e, o = datos["trends"], datos["electricity"], datos["opensky"]
+    print("Trends:", ", ".join(f'{x["tema"]} ({x["trafico"]})' for x in (t.get("temas") or [])[:5]))
+    print("Electricity Maps:", e.get("zona"), e.get("intensidad"), "gCO2eq/kWh;", len(e.get("historia") or []), "horas;", "renovable", e.get("renovable_pct"))
+    print("OpenSky: México", o.get("mexico"), "· mundo", o.get("mundo"), "· con llave", o.get("con_llave"), "·", len(o.get("historia") or []), "puntos")
 
 
 if __name__ == "__main__":
