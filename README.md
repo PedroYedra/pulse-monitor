@@ -1,6 +1,6 @@
 # Tec World Pulse · Monitor de pronósticos
 
-Monitor estilo terminal de inversiones para las pantallas de la Escuela de Negocios del Tec de Monterrey, campus Santa Fe. Uso no comercial. Borrador, documento no oficial.
+Monitor estilo terminal de inversiones para las pantallas de la Escuela de Negocios del Tec de Monterrey, campus Santa Fe. Uso no comercial.
 
 ## Cómo funciona
 
