@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id);
-const V={cover:$('vCover'),business:$('vBusiness'),research:$('vResearch')},I={cover:$('iCover')};
+const V={cover:$('vCover'),business:$('vBusiness'),research:$('vResearch'),curiosity:$('vCuriosity')},I={cover:$('iCover')};
 const ICO={air:$('icoAir'),dis:$('icoDis'),rem:$('icoRem'),mig:$('icoMig'),tur:$('icoTur'),chat:$('icoChat')};
 const nfm=new Intl.NumberFormat('en-US');
 const LV={d:{},trend(){const x=this.d.trends;return x&&x.temas&&x.temas[0]&&x.temas[0].tema||null},wiki(){const x=this.d.wikipedia;return x&&x.articulos&&x.articulos[0]&&x.articulos[0].titulo||null},
@@ -63,12 +63,13 @@ function Cover(){const S=stars(260,3);
   if(LV.d&&LV.d.generado){c.fillStyle=COL.up;c.globalAlpha=.4+.6*(.5+.5*sin(t*3));c.beginPath();c.arc(1440,846,8,0,TAU);c.fill();c.globalAlpha=1;T(c,'En vivo',1462,854,IN(600,22),COL.wh,'left',0)}}}
 
 /* ---------- Curiosity: visitas reales a Wikipedia por idioma ---------- */
-function Curiosity(){const SH=[['c38','Europa',[[315,619],[162,369],[352,366]],['de','fr','it'],'alemán, francés e italiano'],['c61','Egipto y el Nilo',[[826,173],[794,283]],['ar'],'árabe'],['c78','Norte de la India',[[375,368],[219,208],[350,257]],['hi'],'hindi'],['c91','Corea del Sur',[[614,319],[861,448],[750,454]],['ko'],'coreano'],['c112','Este de Estados Unidos',[[667,470],[946,305],[659,224],[1056,247],[793,258]],['en'],'inglés']],per=3;
+function Curiosity(){const SH=[['Europa',['de','fr','it'],'alemán, francés e italiano'],['Egipto y el Nilo',['ar'],'árabe'],['Norte de la India',['hi'],'hindi'],['Corea del Sur',['ko'],'coreano'],['Este de Estados Unidos',['en'],'inglés']],per=3;
  const idx=lt=>Math.min(SH.length-1,Math.floor(lt/per));
- const WK=memo(d=>{const w=d.wiki_idiomas;if(!w||!w.idiomas)return null;return SH.map(([, , , ls])=>{const it=ls.map(l=>w.idiomas[l]).filter(Boolean);if(!it.length)return null;const v=it.reduce((a,x)=>a+x.vistas,0),top=it.slice().sort((a,b)=>((b.top||[])[1]||0)-((a.top||[])[1]||0))[0].top;return {v,ps:v/86400,top,dia:w.dia}})});
- const f=function(c,t,o){const i=idx(o.lt),u=(o.lt-i*per)/per,[,name,pts,,lang]=SH[i],fd=Math.min(1,u*5,(1-u)*5),w=(WK()||[])[i];
-  if(w){const ps=w.ps,lg=Math.log10(Math.max(10,ps)),period=Math.max(.35,2.8-.55*lg),sz=10+lg*9;
-   pts.forEach(([px,py],j)=>{const [x,y]=o.map(px,py),ph=((t+j*period/pts.length)%period)/period;glow(c,x,y,sz*2.2,COL.cy,.7*fd);c.strokeStyle=rgba(COL.cy,(1-ph)*fd);c.lineWidth=3;c.beginPath();c.arc(x,y,sz*.6+ph*sz*4,0,TAU);c.stroke()});
+ const WK=memo(d=>{const w=d.wiki_idiomas;if(!w||!w.idiomas)return null;return SH.map(([,ls])=>{const it=ls.map(l=>w.idiomas[l]).filter(Boolean);if(!it.length)return null;const v=it.reduce((a,x)=>a+x.vistas,0),top=(it.slice().sort((a,b)=>((b.top||[])[1]||0)-((a.top||[])[1]||0))[0]||{}).top;return {v,ps:v/86400,top,dia:w.dia}})});
+ const f=function(c,t,o){const i=idx(o.lt),u=(o.lt-i*per)/per,[name,,lang]=SH[i],fd=Math.min(1,u*5,(1-u)*5),w=(WK()||[])[i];
+  if(w){const ps=w.ps,lg=Math.log10(Math.max(10,ps)),period=Math.max(.35,2.8-.55*lg),sz=14+lg*12,x=800,y=520;
+   for(let j=0;j<3;j++){const ph=((t+j*period/3)%period)/period;c.strokeStyle=rgba(COL.cy,(1-ph)*fd*.9);c.lineWidth=3;c.beginPath();c.arc(x,y,sz*.5+ph*sz*6,0,TAU);c.stroke()}
+   glow(c,x,y,sz*2.4,COL.cy,.55*fd);
    c.fillStyle='rgba(2,8,20,.82)';c.strokeStyle='rgba(60,200,234,.6)';c.lineWidth=1.5;c.beginPath();c.roundRect(940,744,600,112,14);c.fill();c.stroke();c.globalAlpha=fd;
    T(c,'Wikipedia en '+lang+' · '+nfm.format(Math.round(ps))+' visitas por segundo',964,782,IN(600,18),COL.mu,'left',0);
    if(w.top)T(c,('Lo más leído: '+w.top[0]).slice(0,40),964,822,AR(800,26),'#fff','left',0);
@@ -76,9 +77,9 @@ function Curiosity(){const SH=[['c38','Europa',[[315,619],[162,369],[352,366]],[
   c.globalAlpha=fd;T(c,name,58,236,AR(800,30),COL.cy);c.globalAlpha=1;
   const tr=LV.trend();if(tr){c.fillStyle='rgba(2,8,20,.82)';c.strokeStyle='rgba(60,200,234,.6)';c.lineWidth=1.5;c.beginPath();c.roundRect(56,744,560,112,14);c.fill();c.stroke();
    T(c,'México busca ahora',80,782,IN(600,19),COL.mu,'left',0);T(c,tr.slice(0,34),80,826,AR(800,32),'#fff','left',0);T(c,'Google Trends · en vivo',80,850,IN(400,15),COL.mu,'left',0)}
-  head(c,o,'1 de cada 8','personas usa ChatGPT cada semana: 1,000 M','OpenAI, 2026 · latidos: visitas a Wikipedia en el idioma de cada región');
-  T(c,'Imágenes: NASA Earth Observatory',1548,884,IN(400,14),'#8b95a3','right')};
- f.bg=lt=>{const i=idx(lt),u=(lt-i*per)/per;return {el:$(SH[i][0]),w:1280,h:720,z:1.02+.1*u,a:.9,fade:Math.min(1,u*5,(1-u)*5)}};
+  head(c,o,'1 de cada 8','personas usa ChatGPT cada semana: 1,000 M','OpenAI, 2026 · latido: visitas a Wikipedia en el idioma de cada región');
+  T(c,'Video: NASA Earth Observatory',1548,884,IN(400,14),'#8b95a3','right')};
+ f.bg=lt=>({el:V.curiosity,w:1280,h:720,z:1.02+.03*(lt%per)/per,a:.9});f.vid=V.curiosity;
  return f}
 
 /* ---------- Business: constelación (Gartner, sep 2026) ---------- */
@@ -157,8 +158,9 @@ function Motion(){const bg=off(1600,900,g=>{g.fillStyle='#02050b';g.fillRect(0,0
    for(const [x,y,rd,ph] of m.idp){const an=ph+t*.25;glow(c,x+cos(an)*rd,y+sin(an)*rd*.7,7,COL.dn,.7)}
    for(const [A,Mx,B,ph] of m.rem){const u=(t/18+ph)%1,fd=smooth(0,.08,u)*(1-smooth(.9,1,u));glow(c,qb(A[0],Mx[0],B[0],u),qb(A[1],Mx[1],B[1],u),9,COL.up,.9*fd)}
    for(const [x,y,an,rad,ph,col] of m.arr){const u=(t/16+ph)%1,rr=rad*(1-u),a2=an+u*1.5;glow(c,x+cos(a2)*rr,y+sin(a2)*rr*.7,7,col,.8*smooth(0,.15,u)*(1-smooth(.9,1,u)))}}
-  c.fillStyle='rgba(2,5,11,.82)';c.fillRect(0,790,1600,110);
-  (LG()||[]).forEach(([k,a,b,col],i)=>{const x=58+i*304;const im=ICO[k];if(im&&im.complete&&im.naturalWidth)c.drawImage(im,x-4,802,42,42);else icon(c,k,x,812,30,col);T(c,a,x+46,826,IN(700,17),'#fff','left',0);T(c,b,x+46,850,IN(400,13),COL.mu,'left',0)});
+  c.fillStyle='rgba(2,5,11,.86)';c.fillRect(0,784,1600,116);
+  (LG()||[]).forEach(([k,a,b,col],i)=>{const x=58+i*304;const im=ICO[k];if(im&&im.complete&&im.naturalWidth)c.drawImage(im,x-4,808,42,42);else icon(c,k,x,818,30,col);glow(c,x+54,820,14,col,1);c.fillStyle=col;c.beginPath();c.arc(x+54,820,5,0,TAU);c.fill();T(c,a,x+66,826,IN(700,17),col,'left',0);T(c,b,x+46,852,IN(400,13),COL.mu,'left',0)});
+  T(c,'Cada color es un tipo de movimiento:',58,804,IN(600,14),COL.wh,'left',0);
   head(c,o,'118.2 M','personas desplazadas por la fuerza; el mundo nunca se había movido tanto','ACNUR, 2026 · cada punto del mapa sale de OpenSky, ACNUR, Banxico y Banco Mundial','#ff6b5e')}}
 
 /* ---------- Planet: anomalía real por latitud, CO₂ mensual, franjas anuales y sismos ---------- */
@@ -169,7 +171,7 @@ function Planet(){const S=stars(240,12);
  const CO=memo(d=>{const m=d.co2&&d.co2.meses;if(!m||m.length<12)return null;const y=m.slice(-12),vs=y.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs);return {y,lo,hi,ult:d.co2.ultimo}});
  const QK=memo(d=>{const p=d.sismos&&d.sismos.puntos;return p?p.filter(x=>x[2]>=4.5||x[4]).map(([lo,la,mg,tm,mx])=>[lo*D2R,la*D2R,mg,hsh(tm||lo),mx]):[]});
  return function(c,t,o){c.fillStyle='#000';c.fillRect(0,0,1600,900);drawStars(c,S,t);
-  const cx=800,cy=490,R=285,rot=t*.09-1.2,tl=.38,co=CO();
+  const cx=800,cy=490,R=285,rot=o.lt*TAU/30-1.75,tl=.38,co=CO();
   // respiración: 1 segundo por mes medido en Mauna Loa (últimos 12 meses)
   let br=0,mi=-1;if(co){const f=t%12;mi=Math.floor(f);const a=co.y[mi][1],b=co.y[(mi+1)%12][1],v=a+(b-a)*(f-mi);br=(v-co.lo)/Math.max(.1,co.hi-co.lo)}
   for(let i=0;i<6;i++){const a=-.9+i*.12;c.strokeStyle=rgba(COL.cy,.05);c.lineWidth=30;c.beginPath();c.moveTo(cx+cos(a)*R*.3,cy-R);c.lineTo(cx+cos(a)*R*2.2+(i-3)*90,-80);c.stroke()}
@@ -191,22 +193,29 @@ function Planet(){const S=stars(240,12);
 /* ---------- Research: convergencia (OpenAlex, conteos reales del año) ---------- */
 const SUB={'Accounting':'Contabilidad','Business and International Management':'Negocios internacionales','Industrial relations':'Relaciones laborales','Management Information Systems':'Sistemas de información','Management of Technology and Innovation':'Tecnología e innovación','Marketing':'Mercadotecnia','Organizational Behavior and Human Resource Management':'Comportamiento organizacional y RH','Strategy and Management':'Estrategia y dirección','Tourism, Leisure and Hospitality Management':'Turismo y hospitalidad','General Business, Management and Accounting':'Negocios en general'};
 function Research(){const S=stars(160,14),CL=[COL.ice,COL.vio,COL.mag];
- const FX=1150,FY=520,bz=(p0,p1,p2,p3,u)=>{const m=1-u;return m*m*m*p0+3*m*m*u*p1+3*m*u*u*p2+u*u*u*p3};
- const L=memo(d=>{const TP=[];if(LV.oa())TP.push(['IA en negocios',LV.oa(),COL.cy,1]);const s=d.openalex_subcampos;if(s&&s.subcampos)s.subcampos.slice(0,8).forEach(([n,v],i)=>TP.push([SUB[n]||n,v,CL[i%3],0]));
-  if(!TP.length)return null;const mx=Math.max(...TP.map(x=>x[1]));
-  return TP.map(([n,v,c,main],i)=>{const y=250+i*66,k=Math.max(1,Math.round(1+v/mx*32));return {n,v,c,main,y,ln:Array.from({length:k},(_,j)=>({o:(j-(k-1)/2),ph:hsh(i*50+j)*TAU,u:hsh(i*70+j+.5),sp:.05+.05*hsh(i*90+j+.3)}))}})});
- return function(c,t,o){if(!o.bgd){c.fillStyle='#01040a';c.fillRect(0,0,1600,900)}drawStars(c,S,t);const B=L()||[];
+ const FX=1180,FY=540,X0=560,bz=(p0,p1,p2,p3,u)=>{const m=1-u;return m*m*m*p0+3*m*m*u*p1+3*m*u*u*p2+u*u*u*p3};
+ // Ranking: % de los artículos de negocios del año (OpenAlex) por rama; "IA en negocios" atraviesa todas las ramas
+ const L=memo(d=>{const s=d.openalex_subcampos;if(!s||!s.subcampos)return null;const tot=s.subcampos.reduce((a,x)=>a+x[1],0);if(!tot)return null;
+  const TP=s.subcampos.map(([n,v])=>[SUB[n]||n,v,0]);if(LV.oa())TP.push(['IA en negocios',LV.oa(),1]);
+  TP.sort((a,b)=>b[1]-a[1]);const top=TP.slice(0,8);if(LV.oa()&&!top.some(x=>x[2]))top[7]=TP.find(x=>x[2]);
+  const mx=top[0][1],n=top.length,gap=Math.min(80,532/Math.max(1,n-1));
+  return {tot,anio:s.anio,rows:top.map(([nm,v,ai],i)=>{const y=252+i*gap,k=Math.max(2,Math.round(2+v/mx*30));return {n:nm,v,ai,pct:100*v/tot,c:ai?COL.cy:CL[i%3],y,ln:Array.from({length:k},(_,j)=>({o:(j-(k-1)/2),ph:hsh(i*50+j)*TAU,u:hsh(i*70+j+.5),sp:.05+.05*hsh(i*90+j+.3)}))}})}});
+ return function(c,t,o){if(!o.bgd){c.fillStyle='#01040a';c.fillRect(0,0,1600,900)}drawStars(c,S,t);const D=L(),B=D?D.rows:[];
   c.globalCompositeOperation='lighter';
-  B.forEach((b,i)=>{const main=b.main;for(const l of b.ln){const x0=400,y0=b.y+l.o*(main?3.2:2.4),x1=720,y1=b.y+l.o*(main?9:7)*(1+.5*sin(t*.35+l.ph)),x2=1040,y2=FY+l.o*4+(b.y-FY)*.18+18*sin(t*.3+i+l.ph*.3),x3=FX,y3=FY;
-   c.strokeStyle=rgba(b.c,main?.42:.2);c.lineWidth=main?1.8:1.2;c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x1,y1,x2,y2,x3,y3);c.stroke();
-   const u=(t*l.sp+l.u)%1;glow(c,bz(x0,x1,x2,x3,u),bz(y0,y1,y2,y3,u),main?9:7,b.c,.9)}});
+  B.forEach((b,i)=>{const main=b.ai;for(const l of b.ln){const x0=X0,y0=b.y+l.o*(main?3.2:2.4),x1=820,y1=b.y+l.o*(main?9:7)*(1+.5*sin(t*.35+l.ph)),x2=1060,y2=FY+l.o*4+(b.y-FY)*.18+18*sin(t*.3+i+l.ph*.3),x3=FX,y3=FY;
+   c.strokeStyle=rgba(b.c,main?.5:.22);c.lineWidth=main?2:1.3;c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x1,y1,x2,y2,x3,y3);c.stroke();
+   const u=(t*l.sp+l.u)%1;glow(c,bz(x0,x1,x2,x3,u),bz(y0,y1,y2,y3,u),main?10:7,b.c,.9)}});
   c.globalCompositeOperation='source-over';
   c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(FX,FY);c.lineTo(1600,FY);c.stroke();for(let x=FX+20;x<1600;x+=24){c.beginPath();c.moveTo(x,FY-(x%120<24?10:5));c.lineTo(x,FY+(x%120<24?10:5));c.stroke()}
   glow(c,FX,FY,170,COL.cy,.8);glow(c,FX,FY,70,'#ffffff',1);
-  T(c,'El futuro de los negocios',FX+20,FY-40,AR(800,24),'#fff');T(c,'hacia donde converge la investigación',FX+20,FY+48,IN(400,17),COL.mu);
-  const yy=LV.oa()?LV.oaY():(LV.d.openalex_subcampos||{}).anio;
-  B.forEach(b=>{T(c,b.n,385,b.y-4,b.main?AR(800,22):IN(600,17),b.main?COL.cy:'#e6ebf1','right');T(c,nfm.format(b.v)+' artículos en '+yy,385,b.y+18,b.main?AR(800,18):IN(400,15),b.main?'#fff':COL.mu,'right')});
-  head(c,o,'88%','de las empresas ya usa IA y la investigación en negocios corre tras ella','McKinsey, 2026 · grosor = artículos del año por subcampo de negocios (OpenAlex, en vivo)')}}
+  T(c,'El futuro de los negocios',FX+20,FY-44,AR(800,26),'#fff');T(c,'hacia donde converge la investigación',FX+20,FY+50,IN(400,18),COL.mu);
+  B.forEach((b,i)=>{const pc=b.pct>=10?b.pct.toFixed(0):b.pct.toFixed(1);
+   T(c,pc+'%',X0-14,b.y+12,AR(900,b.ai?40:34),COL.cy,'right');
+   T(c,(i+1)+'. '+b.n,X0-132,b.y-2,b.ai?AR(800,24):IN(600,21),b.ai?COL.cy:'#fff','right');
+   T(c,nfm.format(b.v)+' artículos',X0-132,b.y+22,IN(400,16),COL.mu,'right')});
+  if(D){const ai=B.find(b=>b.ai);T(c,'Ranking de ramas por % de los '+nfm.format(D.tot)+' artículos de negocios de '+D.anio,58,222,IN(600,19),COL.cy,'left');
+   if(ai)T(c,'La IA ya aparece en '+(ai.pct>=10?ai.pct.toFixed(0):ai.pct.toFixed(1))+'% de los estudios de negocios (atraviesa todas las ramas)',58,884,AR(700,20),COL.cy,'left')}
+  head(c,o,'88%','de las empresas ya usa IA y la investigación en negocios corre tras ella','McKinsey, 2026 · grosor y % = artículos del año por rama de negocios (OpenAlex, en vivo)')}}
 
 /* ---------- runtime ---------- */
 const LENS=[['cur','Human Curiosity Index','¿Qué está despertando la curiosidad de la humanidad?','1,000 M','usan ChatGPT cada semana',0],['neg','Future of Business Tracker','¿Qué tecnologías están ganando relevancia y podrían transformar los negocios?','+49.5%','alza del gasto en IA',0],['con','Global Conversation Index','¿De qué está hablando el mundo?','37%','confían en las noticias',1],['mov','Humanity in Motion','¿Qué está haciendo la humanidad en este momento?','118.2 M','desplazados por la fuerza',1],['pla','Planet Pulse','¿Qué está sucediendo con nuestro planeta?','+1.75 °C','octubre más cálido',1],['inv','Business Research Index','¿Qué está investigando la comunidad académica mundial sobre el futuro de los negocios?','88%','empresas que usan IA',0]];
@@ -214,13 +223,13 @@ const lv=$('lv'),sp=1010/6;{let d='M52 0';for(let i=0;i<6;i++){const y=10+sp*i+s
  lv.innerHTML=`<svg viewBox="0 0 440 1010"><path d="${d}" stroke="#1f4a8a" stroke-width="3" fill="none"/></svg>`+LENS.map(([id,n,q,val,lab,neg])=>`<div class="st"><div class="ic"><img src="icons/${id}.png" alt=""></div><div class="bk"><div class="t">${n}</div><div class="q">${q}</div><div class="d${neg?' n':''}">${val}<small>${lab}</small></div></div></div>`).join('')+'<div class="lt" id="lt"></div>'}
 const lt=$('lt');lt.style.transition='top 1.4s cubic-bezier(.6,0,.3,1)';
 function setActive(i){[...lv.querySelectorAll('.st')].forEach((s,k)=>s.classList.toggle('on',k==i));lt.style.top=(i<0?4:10+sp*i+sp/2)+'px'}
-const BIZ=Business(),RES=Research();BIZ.bg=()=>({el:V.business,w:1280,h:720,z:1,a:.5});RES.bg=()=>({el:V.research,w:1280,h:720,z:1,a:.6});
-const SC=[['cover',Cover(),12],['cur',Curiosity(),15],['neg',BIZ,15],['con',Conversation(),15],['mov',Motion(),15],['pla',Planet(),15],['inv',RES,15]];
+const BIZ=Business(),RES=Research();BIZ.bg=()=>({el:V.business,w:1280,h:720,z:1,a:.55});RES.bg=()=>({el:V.research,w:1280,h:720,z:1,a:.6});BIZ.vid=V.business;RES.vid=V.research;
+const SC=[['cover',Cover(),12],['cur',Curiosity(),15],['neg',BIZ,15],['con',Conversation(),15],['mov',Motion(),15],['pla',Planet(),30],['inv',RES,15]];
 const pin=location.hash.slice(1),PL=SC.filter(s=>!pin||s[0]==pin).length?SC.filter(s=>!pin||s[0]==pin):SC;
 const cv=$('cv'),dpr=Math.min(2,devicePixelRatio||1),W=1480,H=1010;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');
 const k=Math.min(W/1600,H/900),lx=(W-1600*k)/2,ly=(H-900*k)/2,TOT=PL.reduce((a,s)=>a+s[2],0);let cur=-1;
 function frame(now){const t=now/1000;let q=t%TOT,i=0;while(q>=PL[i][2]){q-=PL[i][2];i++}const [id,sc]=PL[i];
- if(i!=cur){cur=i;setActive(id=='cover'?-1:LENS.findIndex(l=>l[0]==id))}
+ if(i!=cur){cur=i;const vv=sc.vid;if(vv){try{vv.currentTime=0;vv.play().catch(()=>{})}catch(_){}}setActive(id=='cover'?-1:LENS.findIndex(l=>l[0]==id))}
  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H);
  let map=(x,y)=>[x,y],bgd=false;
  if(sc.bg){const b=sc.bg(q);if(b.el&&(b.el.tagName=='IMG'?b.el.complete&&b.el.naturalWidth:b.el.readyState>=2)){const kb=Math.max(W/b.w,H/b.h)*b.z,dw=b.w*kb,dh=b.h*kb,ox=(W-dw)/2,oy=(H-dh)/2;c.globalAlpha=b.a*(b.fade??1);try{c.drawImage(b.el,ox,oy,dw,dh)}catch(_){}c.globalAlpha=1;bgd=true;map=(x,y)=>[(ox+x*kb-lx)/k,(oy+y*kb-ly)/k];

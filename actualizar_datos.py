@@ -430,12 +430,12 @@ def correr(nombre, fn, previo):
         return viejo
 
 
-def diario(nombre, fn, previo, horas=20):
+def diario(nombre, fn, previo, horas=20, requiere=None):
     """Fuentes anuales o mensuales: se consultan como máximo una vez cada `horas`."""
     viejo = previo.get(nombre) or {}
     try:
         t = datetime.fromisoformat(str(viejo.get("actualizado", "")).replace("Z", "+00:00"))
-        if viejo.get("ok") and (datetime.now(timezone.utc) - t).total_seconds() < horas * 3600:
+        if viejo.get("ok") and not viejo.get("parcial") and (not requiere or requiere in viejo) and (datetime.now(timezone.utc) - t).total_seconds() < horas * 3600:
             return viejo
     except ValueError:
         pass
@@ -470,12 +470,12 @@ def main():
     oak = os.environ.get("OPENALEX_API_KEY", "").strip()
     datos.update({
         "acnur": diario("acnur", lambda: v2.acnur(pedir_json), previo),
-        "migrantes": diario("migrantes", lambda: v2.banco_mundial(pedir_json, "SM.POP.TOTL"), previo),
-        "turistas": diario("turistas", lambda: v2.banco_mundial(pedir_json, "ST.INT.ARVL"), previo),
+        "migrantes": diario("migrantes", lambda: v2.banco_mundial(pedir_json, "SM.POP.TOTL"), previo, requiere="anio"),
+        "turistas": diario("turistas", lambda: v2.banco_mundial(pedir_json, "ST.INT.ARVL"), previo, requiere="anio"),
         "remesas": diario("remesas", lambda: v2.remesas(pedir_json, bx), previo),
         "co2": diario("co2", lambda: v2.co2(pedir), previo),
         "gistemp": diario("gistemp", lambda: v2.gistemp(pedir), previo),
-        "wiki_idiomas": diario("wiki_idiomas", lambda: v2.wiki_idiomas(pedir_json), previo, horas=3),
+        "wiki_idiomas": diario("wiki_idiomas", lambda: v2.wiki_idiomas(pedir_json), previo, horas=3, requiere="parcial"),
         "trends_paises": correr("trends_paises", lambda: v2.trends_paises(pedir), previo),
         "openalex_subcampos": diario("openalex_subcampos", lambda: v2.openalex_subcampos(pedir_json, oak), previo),
     })

@@ -71,22 +71,24 @@ def acnur(pedir_json):
 
 # ---------- Banco Mundial: migrantes y turistas por país ----------
 def banco_mundial(pedir_json, indicador, top=15):
+    """Un solo año para todos los países: el más reciente con buena cobertura."""
+    anio = datetime.now(timezone.utc).year
     r = pedir_json(f"https://api.worldbank.org/v2/country/all/indicator/{indicador}"
-                   "?format=json&mrnev=1&per_page=400")
+                   f"?format=json&date={anio - 12}:{anio}&per_page=20000")
     filas = r[1] if isinstance(r, list) and len(r) > 1 and r[1] else []
-    paises, mundo = [], None
+    por_anio = {}
     for f in filas:
-        iso, v = f.get("countryiso3code"), f.get("value")
-        if v is None:
-            continue
-        if iso == "WLD":
-            mundo = [int(v), f.get("date")]
-        elif iso in CENTRO:
-            paises.append([iso, int(v), f.get("date")] + list(CENTRO[iso]))
-    if not paises:
+        iso, v, y = f.get("countryiso3code"), f.get("value"), f.get("date")
+        if v is not None and (iso in CENTRO or iso == "WLD"):
+            por_anio.setdefault(y, {})[iso] = int(v)
+    if not por_anio:
         raise ValueError(f"Banco Mundial sin datos de {indicador}")
-    paises.sort(key=lambda x: -x[1])
-    return {"ok": True, "actualizado": _ahora(), "indicador": indicador, "mundo": mundo,
+    maximo = max(len(d) for d in por_anio.values())
+    y = max(k for k, d in por_anio.items() if len(d) >= 0.6 * maximo)
+    d = por_anio[y]
+    mundo = [d["WLD"], y] if "WLD" in d else None
+    paises = sorted(([k, v, y] + list(CENTRO[k]) for k, v in d.items() if k != "WLD"), key=lambda x: -x[1])
+    return {"ok": True, "actualizado": _ahora(), "indicador": indicador, "anio": y, "mundo": mundo,
             "paises": paises[:top]}
 
 
@@ -168,7 +170,18 @@ def gistemp(pedir):
 # ---------- Wikipedia por idioma ----------
 IDIOMAS = ["en", "de", "fr", "it", "ar", "hi", "ko"]
 PORTADAS = {"Main_Page", "Wikipedia:Hauptseite", "Wikipédia:Accueil_principal", "Pagina_principale",
-            "الصفحة_الرئيسية", "मुखपृष्ठ", "대문", "-"}
+            "الصفحة_الرئيسية", "الصفحة_الرئيسة", "मुखपृष्ठ", "대문", "-"}
+
+
+def _reintentar(fn, veces=3):
+    import time
+    for k in range(veces):
+        try:
+            return fn()
+        except Exception:
+            if k == veces - 1:
+                raise
+            time.sleep(3 * (k + 1))
 
 
 def wiki_idiomas(pedir_json):
@@ -185,27 +198,29 @@ def wiki_idiomas(pedir_json):
     out["dia"] = f"{d:%Y-%m-%d}"
     for l in IDIOMAS:
         try:
-            a = pedir_json(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/{l}.wikipedia.org/"
-                           f"all-access/user/daily/{d:%Y%m%d}/{d:%Y%m%d}")
+            a = _reintentar(lambda: pedir_json(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/{l}.wikipedia.org/"
+                                               f"all-access/user/daily/{d:%Y%m%d}/{d:%Y%m%d}"))
             vistas = sum(_num(i.get("views")) for i in a.get("items", []))
             top = None
             try:
-                t = pedir_json(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/{l}.wikipedia.org/"
-                               f"all-access/{d:%Y/%m/%d}")
+                t = _reintentar(lambda: pedir_json(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top/{l}.wikipedia.org/"
+                                                   f"all-access/{d:%Y/%m/%d}"))
                 for art in (t.get("items") or [{}])[0].get("articles", []):
                     nm = art.get("article", "")
                     if nm in PORTADAS or re.match(r"^[^:]+:(?!_)", nm):
                         continue
                     top = [nm.replace("_", " "), _num(art.get("views"))]
                     break
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"[wiki_idiomas] {l} sin lo más leído: {e}")
             if vistas:
                 out["idiomas"][l] = {"vistas": vistas, "top": top}
-        except Exception:
+        except Exception as e:
+            print(f"[wiki_idiomas] {l} sin vistas: {e}")
             continue
     if not out["idiomas"]:
         raise ValueError("Wikipedia sin vistas por idioma")
+    out["parcial"] = len(out["idiomas"]) < len(IDIOMAS)
     return out
 
 
