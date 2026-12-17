@@ -40,8 +40,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 .nd circle.b{fill:#0b1220;stroke:#27466f;stroke-width:2.5;transition:all .5s}
 .nd.on circle.b{fill:#0d2347;stroke:var(--acc);stroke-width:3.5}
 .nd{cursor:pointer}
-.nd .lb{fill:#c4ccd6;font-weight:600;font-size:28px}
-.nd.on .lb{fill:#fff}
+.nd .lb{fill:var(--acc);font-weight:800;font-size:31px}
+.nd.on .lb{fill:#7fe3ff}
+.nd .pq{fill:#c9d1db;font-style:italic;font-weight:500;font-size:24px}.nd.on .pq{fill:#eef2f6}
 .nd .ks{fill:#b4bcc7;font-weight:500;font-size:26px}.nd .ksr{fill:#7d8896;font-weight:600;font-size:22px;letter-spacing:.02em}.nd.on .ks{fill:#dfe5ec}
 .nd .kv{fill:var(--acc);font-family:Archivo,sans-serif;font-weight:900;font-size:38px}
 .nd .kv.up{fill:var(--up)}.nd .kv.dn{fill:var(--dn)}
@@ -59,7 +60,6 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
 .ph{display:flex;gap:1.2cqw;align-items:flex-start}
 .ph img{width:4.2cqw;height:4.2cqw;flex:none;border-radius:50%;background:#0b1220}
 .ph .k{font:700 1.02cqw Inter,sans-serif;color:var(--acc)}
-.ph .pq{margin:.1cqw 0 .2cqw;font:italic 500 1.02cqw/1.25 Inter,sans-serif;color:#c9d1db}
 .ph h2{margin:.15cqw 0 0;font:900 2.15cqw/1.08 Archivo,sans-serif;letter-spacing:-.015em;text-wrap:balance}
 .rows{display:flex;flex-direction:column;gap:.7cqw;flex:1}
 .row{flex:1;display:grid;grid-template-columns:30% 41% 29%;gap:1.4cqw;align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:.6cqw;padding:.8cqw 1.2cqw;opacity:0;transform:translateY(.8cqw);animation:in .6s ease forwards}
@@ -120,7 +120,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
  .tick{top:11cqw;height:6cqw}.tape span{font-size:2.6cqw}
  .main{top:17cqw;bottom:6cqw;grid-template-columns:1fr;grid-template-rows:44cqw 1fr}
  .pan{padding:1cqw 4cqw 2cqw;gap:1.8cqw}
- .ph img{width:9cqw;height:9cqw}.ph .k{font-size:2.6cqw}.ph .pq{font-size:2.5cqw}.ph h2{font-size:3.7cqw}
+ .ph img{width:9cqw;height:9cqw}.ph .k{font-size:2.6cqw}.ph h2{font-size:3.7cqw}
  .row{grid-template-columns:1fr 1fr;gap:.6cqw 3cqw;padding:1.4cqw 3cqw;border-radius:1.5cqw}.rows{gap:1.4cqw}.row .sub{display:none}
  .row .meta{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:1cqw 2cqw}
  .lab{font-size:2.5cqw}.val{font-size:6cqw}.val.sm{font-size:4.4cqw}.val small{font-size:3cqw}.sub{font-size:2.3cqw}.chg{font-size:2.4cqw}
@@ -130,7 +130,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,sys
  .ty{font-size:2.1cqw}.hz{font-size:2.3cqw}.src{font-size:2cqw}
  .qa{grid-template-columns:1fr;gap:.6cqw;padding:2cqw 3cqw;border-radius:1.5cqw}.qa span{font-size:2.3cqw}.qa p{font-size:3.2cqw}
  .wr{grid-template-columns:6cqw minmax(0,1fr) 15cqw;padding:1.2cqw 2.5cqw;border-radius:1.5cqw}.wr img{width:6cqw;height:6cqw}.wr .n{font-size:2.8cqw}.wr .d{display:none}.wr .v{font-size:4cqw}.wr .chg{display:none}
- .nd .ks,.nd .ksr{display:none}
+ .nd .ks,.nd .ksr,.nd .pq{display:none}
  .foot{height:6cqw;font-size:2.1cqw;padding:0 4cqw}.foot .lg,#pg{display:none}
 }
 @media (prefers-reduced-motion:reduce){.core .r1,.core .r2,.beat{animation:none}.beat{display:none}.ty.v:before{animation:none}.tape{animation:none}.pulse{animation:none;opacity:0}.row,.qa,.wr{animation:none;opacity:1;transform:none}.bars i,.mt b i{animation:none}}
@@ -166,7 +166,7 @@ tnw:['The Next Web. (2026, 29 de julio). <i>OpenAI hit its billion-user goal, ju
 wef:['World Economic Forum. (2026). <i>Global risks report 2026</i> (21.ª ed.).','https://www.weforum.org/publications/global-risks-report-2026/global-risks-report-2026-key-findings']
 };
 const L=[
-{id:'cur',ks:'Usan ChatGPT cada semana',ksrc:'OpenAI, 2026',n:'Human Curiosity Index',pq:'¿Qué está despertando la curiosidad de la humanidad?',kv:'1,000 M',kt:'up',wc:'+150% en 17 meses',wl:'Usuarios semanales de ChatGPT',
+{id:'cur',ks:'Usan ChatGPT cada semana',ksrc:'OpenAI, 2026',n:'Human Curiosity Index',pq:'What is capturing humanity\u2019s curiosity?',kv:'1,000 M',kt:'up',wc:'+150% en 17 meses',wl:'Usuarios semanales de ChatGPT',
  h:'La curiosidad ya tiene interfaz: cerca de mil millones de personas le preguntan algo a una IA cada semana',
  q:'Si mil millones ya preguntan, la ventaja no está en tener la herramienta. ¿Qué preguntas sabe hacer tu equipo que los demás no?',
  r:[
@@ -174,7 +174,7 @@ const L=[
  {l:'Inscripciones a cursos de IA generativa',v:'45',u:'por minuto',s:'2026, Coursera y Udemy combinados',c:'+80% vs 2025',t:'up',ty:'d',hz:'Era de 25 por minuto en 2025',src:'coursera',cite:'Coursera (2026)',ch:{k:'bars',p:[['2025',25],['2026',45]],f:v=>v+'/min'}},
  {l:'Llegada de una IA general "débil"',v:'ago 2027',u:'',s:'fecha mediana del pronóstico colectivo',c:'Rango sep 2026–nov 2029',t:'n',ty:'q',hz:'Las estimaciones cambian mucho entre 2027 y 2032',src:'metac',cite:'Metaculus (2026)',ch:{k:'range',a:2026.7,m:2027.6,b:2029.8,lo:2026,hi:2032}}
  ]},
-{id:'neg',ks:'Alza del gasto en IA',ksrc:'Gartner, 2026',n:'Future of Business Tracker',pq:'¿Qué tecnologías están ganando relevancia y podrían transformar los negocios?',kv:'+49.5%',kt:'up',wc:'vs 3.1% del PIB mundial',wl:'Crecimiento del gasto mundial en IA, 2026',
+{id:'neg',ks:'Alza del gasto en IA',ksrc:'Gartner, 2026',n:'Future of Business Tracker',pq:'Which emerging technologies are poised to reshape business?',kv:'+49.5%',kt:'up',wc:'vs 3.1% del PIB mundial',wl:'Crecimiento del gasto mundial en IA, 2026',
  h:'El gasto mundial en IA crece 49.5% este año; la economía mundial, 3.1%',
  q:'La IA crece 16 veces más rápido que la economía. ¿Tu plan de negocio está apostando a la curva de cuál de las dos?',
  r:[
@@ -182,7 +182,7 @@ const L=[
  {l:'Crecimiento del PIB mundial',v:'3.1',u:'%',s:'2026; inflación mundial 4.7%',c:'2027: 3.4%',t:'up',ty:'p',hz:'Inflación baja a 4.1% en 2027',src:'fmi',cite:'FMI (2026)',ch:{k:'bars',p:[['2026',3.1,1],['2027',3.4,1]],f:v=>v.toFixed(1)+'%'}},
  {l:'Crecimiento del PIB de México',v:'1.5',u:'%',s:'2026, subió desde 1.2% en julio',c:'2027: 1.8%',t:'up',ty:'p',hz:'2027 bajó una décima vs julio',src:'fmi',cite:'FMI (2026)',ch:{k:'bars',p:[['2026',1.5,1],['2027',1.8,1]],f:v=>v.toFixed(1)+'%'}}
  ]},
-{id:'con',ks:'Confían en las noticias',ksrc:'Reuters Institute',n:'Global Conversation Index',pq:'¿De qué está hablando el mundo?',kv:'37%',kt:'dn',wc:'mínimo desde 2015',wl:'Confianza en las noticias',
+{id:'con',ks:'Confían en las noticias',ksrc:'Reuters Institute',n:'Global Conversation Index',pq:'What is the world talking about?',kv:'37%',kt:'dn',wc:'mínimo desde 2015',wl:'Confianza en las noticias',
  h:'Más gente se informa con chatbots de IA y menos confía en las noticias',
  q:'Si 6 de cada 10 personas no confían en las noticias, ¿a quién le creen tus clientes cuando hablan de tu marca?',
  r:[
@@ -190,7 +190,7 @@ const L=[
  {l:'Se informa con chatbots de IA cada semana',v:'10',u:'%',s:'2026, global',c:'+3 pts vs 2025',t:'up',ty:'d',hz:'Redes y video (54%) ya superan a sitios de noticias (51%)',src:'risj',cite:'Reuters Institute (2026)',ch:{k:'bars',p:[['2025',7],['2026',10]],f:v=>v+'%'}},
  {l:'Expertos que esperan 2 años turbulentos',v:'50',u:'%',s:'encuesta de percepción de riesgos',c:'57% a 10 años',t:'dn',ty:'q',hz:'Riesgo n.º 1 para 2026: confrontación geoeconómica',src:'wef',cite:'WEF (2026)',ch:{k:'meter',p:[['A 2 años','50'],['A 10 años','57']]}}
  ]},
-{id:'mov',ks:'Desplazados por la fuerza',ksrc:'ACNUR',n:'Humanity in Motion',pq:'¿Qué está haciendo la humanidad en este momento?',kv:'118.2 M',kt:'dn',wc:'+0.4 M vs 2025',wl:'Personas desplazadas por la fuerza',
+{id:'mov',ks:'Desplazados por la fuerza',ksrc:'ACNUR',n:'Humanity in Motion',pq:'What is humanity doing right now?',kv:'118.2 M',kt:'dn',wc:'+0.4 M vs 2025',wl:'Personas desplazadas por la fuerza',
  h:'118 millones de personas desplazadas, y las remesas a México vuelven a crecer',
  q:'¿Tu empresa está diseñada para clientes y talento que se quedan, o para los que se mueven?',
  r:[
@@ -198,7 +198,7 @@ const L=[
  {l:'Remesas a México',v:'$53,255',u:'M USD',s:'ene–oct 2026',c:'+2.6% anual',t:'up',ty:'d',hz:'Octubre solo: +6.3%, tras un 2025 a la baja',src:'banxico',cite:'Banco de México (2026)',ch:{k:'bars',p:[['ene–oct 25',51894],['ene–oct 26',53255]],f:v=>'$'+(v/1000).toFixed(1)+' mil M',z:45000}},
  {l:'Población mundial en su pico',v:'10.3',u:'mil millones',s:'a mediados de la década de 2080',c:'Desde 8.2 mil M (2024)',t:'n',ty:'p',hz:'Después, la población mundial empezará a bajar',src:'onu',cite:'ONU DESA (2024)',ch:{k:'bars',p:[['2024',8.2],['2080s',10.3,1]],f:v=>v.toFixed(1)+' mil M'}}
  ]},
-{id:'pla',ks:'Octubre más cálido',ksrc:'Copernicus',n:'Planet Pulse',pq:'¿Qué está sucediendo con nuestro planeta?',kv:'+1.75 °C',kt:'dn',wc:'el octubre más cálido',wl:'Temperatura global, octubre de 2026',
+{id:'pla',ks:'Octubre más cálido',ksrc:'Copernicus',n:'Planet Pulse',pq:'What is happening to our planet?',kv:'+1.75 °C',kt:'dn',wc:'el octubre más cálido',wl:'Temperatura global, octubre de 2026',
  h:'2026 rebasará 1.5 °C y el CO₂ de 2027 subirá casi al ritmo récord',
  q:'Si el clima ya pasó la línea de 1.5 °C, ¿tus planes de operación siguen calculados con el clima de ayer?',
  r:[
@@ -206,7 +206,7 @@ const L=[
  {l:'CO₂ en Mauna Loa, promedio 2027',v:'432.2',u:'ppm',s:'pronóstico; pico de mayo 435.1 ppm',c:'+3.51 ppm, casi récord',t:'dn',ty:'p',hz:'Récord de alza anual: 3.57 ppm (2024)',src:'met',cite:'Met Office (2026)',ch:{k:'line',p:[['ene 26',428.2],['mar',429.9],['may',432.0],['jul',429.1],['sep',425.6]]}},
  {l:'Nueva capacidad renovable',v:'4,800',u:'GW',s:'2026–2031',c:'+60% vs sexenio previo',t:'up',ty:'p',hz:'Solar: más de 3/4 del crecimiento',src:'iea',cite:'IEA (2026)',ch:{k:'meter',p:[['Solar (más de)','75'],['Otras fuentes','25']]}}
  ]},
-{id:'inv',ks:'Empresas que usan IA',ksrc:'McKinsey',n:'Business Research Index',pq:'¿Qué está investigando la comunidad académica mundial sobre el futuro de los negocios?',kv:'88%',kt:'up',wc:'+10 pts vs 2024',wl:'Organizaciones que ya usan IA',
+{id:'inv',ks:'Empresas que usan IA',ksrc:'McKinsey',n:'Business Research Index',pq:'What is global academia researching on the future of business?',kv:'88%',kt:'up',wc:'+10 pts vs 2024',wl:'Organizaciones que ya usan IA',
  h:'Casi todas las empresas usan IA; muy pocas la convierten en utilidades',
  q:'Casi 9 de cada 10 usan IA y menos de 4 ven efecto en utilidades. ¿Qué hacen distinto las que sí?',
  r:[
@@ -220,9 +220,9 @@ const OV={h:'La inversión en IA corre 16 veces más rápido que la economía, y
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=t=>t==='up'?'▲':t==='dn'?'▼':'●';
 const net=document.getElementById('net'),pan=document.getElementById('pan'),pg=document.getElementById('pg');
-const NR=60,HR=150,VW=1300,X0=-150,C=500;let VH=1000,CY=500,RX=300,RY=285,pos=[];
+const NR=60,HR=150,VW=1360,X0=-180,C=500;let VH=1000,CY=500,RX=250,RY=285,pos=[];
 const core=document.getElementById('core');
-function layout(){const b=net.getBoundingClientRect();let H=b.width>0?VW*b.height/b.width:1000;H=Math.max(1000,Math.min(1700,H||1000));VH=H;CY=H/2;RY=Math.max(285,Math.min(490,H/2-285));
+function layout(){const b=net.getBoundingClientRect();let H=b.width>0?VW*b.height/b.width:1000;H=Math.max(1000,Math.min(1700,H||1000));VH=H;CY=H/2;RY=Math.max(285,Math.min(400,H/2-375));
  pos=L.map((_,i)=>{const a=(-90+i*60)*Math.PI/180;return{x:C+RX*Math.cos(a),y:CY+RY*Math.sin(a),a}});
  const vb=`${X0} 0 ${VW} ${H}`;net.setAttribute('viewBox',vb);core.setAttribute('viewBox',vb);
  core.innerHTML=`<defs><radialGradient id="veil"><stop offset=".6" stop-color="#0039A6" stop-opacity="0"/><stop offset=".88" stop-color="#0039A6" stop-opacity=".35"/><stop offset="1" stop-color="#0039A6" stop-opacity=".9"/></radialGradient></defs>
@@ -231,7 +231,8 @@ function layout(){const b=net.getBoundingClientRect();let H=b.width>0?VW*b.heigh
  <circle cx="${C}" cy="${CY}" r="${HR}" fill="url(#veil)" stroke="#3f74d8" stroke-width="3"/>
  <circle class="r1" cx="${C}" cy="${CY}" r="${HR+16}"/><circle class="r2" cx="${C}" cy="${CY}" r="${HR+30}"/>`;
  const v=core.querySelector('video');if(v){v.muted=true;const pl=v.play&&v.play();if(pl&&pl.catch)pl.catch(()=>{})}}
-const lblPos=p=>{const ux=Math.cos(p.a),uy=Math.sin(p.a);if(Math.abs(ux)>.3)return{x:p.x+Math.sign(ux)*(NR+34),y:p.y-30,anchor:ux>0?'start':'end'};return uy<0?{x:p.x,y:p.y-NR-(matchMedia('(max-aspect-ratio:1/1)').matches?118:185),anchor:'middle'}:{x:p.x,y:p.y+NR+58,anchor:'middle'}};
+const wrapQ=(t,n)=>{const out=[];let c='';for(const w of t.split(' ')){if(c&&(c+' '+w).length>n){out.push(c);c=w}else c=c?c+' '+w:w}if(c)out.push(c);return out};
+const lblPos=(p,qn=0)=>{const ux=Math.cos(p.a),uy=Math.sin(p.a),qh=matchMedia('(max-aspect-ratio:1/1)').matches?0:(qn?34+(qn-1)*28:0)+3;if(Math.abs(ux)>.3)return{x:p.x+Math.sign(ux)*(NR+34),y:p.y-30-qh/2,anchor:ux>0?'start':'end'};return uy<0?{x:p.x,y:p.y-NR-(matchMedia('(max-aspect-ratio:1/1)').matches?118:185)-qh,anchor:'middle'}:{x:p.x,y:p.y+NR+58,anchor:'middle'}};
 const rim=(p,k)=>{const dx=p.x-C,dy=p.y-CY,d=Math.hypot(dx,dy);return{x:C+dx/d*k,y:CY+dy/d*k}};
 function drawNet(cur){
  let s='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc8ea" stop-opacity=".35"/><stop offset="1" stop-color="#3cc8ea" stop-opacity="0"/></linearGradient></defs>';
@@ -240,12 +241,13 @@ function drawNet(cur){
  if(cur>=0){const p=pos[cur],a=rim(p,HR+32);s+=`<circle class="spark" r="7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`}
  else pos.forEach((p,i)=>{const a=rim(p,HR+32);s+=`<circle class="spark" r="5"><animateMotion dur="2.2s" begin="${i*.3}s" repeatCount="indefinite" path="M${a.x},${a.y} L${p.x},${p.y}"/></circle>`});
  s+=`<circle class="beat" cx="${C}" cy="${CY}" r="${HR}"/>`;
- L.forEach((l,i)=>{const p=pos[i],on=i===cur,r=on?NR+12:NR,lp=lblPos(p);
+ L.forEach((l,i)=>{const p=pos[i],on=i===cur,r=on?NR+12:NR,lp=lblPos(p,wrapQ(l.pq,25).length);
   s+=`<g class="nd${on?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(l.n)}">`;
   if(on)s+=`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/><circle class="cd" id="cd" cx="${p.x}" cy="${p.y}" r="${r+12}" transform="rotate(-90 ${p.x} ${p.y})"/>`;
   s+=`<circle class="b" cx="${p.x}" cy="${p.y}" r="${r}"/><image href="${ICON[l.id]}" x="${p.x-r*.78}" y="${p.y-r*.78}" width="${r*1.56}" height="${r*1.56}"/>`;
   const words=l.n.split(' '),l1=words.slice(0,Math.ceil(words.length/2)).join(' '),l2=words.slice(Math.ceil(words.length/2)).join(' ');
-  s+=`<text class="lb" x="${lp.x}" y="${lp.y}" text-anchor="${lp.anchor}">${esc(l1)}<tspan x="${lp.x}" dy="34">${esc(l2)}</tspan><tspan class="kv ${l.kt}" x="${lp.x}" dy="42">${esc(l.kv)}</tspan><tspan class="ks" x="${lp.x}" dy="34">${esc(l.ks)}</tspan><tspan class="ksr" x="${lp.x}" dy="29">${esc(l.ksrc)}</tspan></text></g>`;
+  const ql=wrapQ(l.pq,25);
+  s+=`<text class="lb" x="${lp.x}" y="${lp.y}" text-anchor="${lp.anchor}">${esc(l1)}<tspan x="${lp.x}" dy="37">${esc(l2)}</tspan>${ql.map((t,j)=>`<tspan class="pq" x="${lp.x}" dy="${j?28:34}">${esc(t)}</tspan>`).join('')}<tspan class="kv ${l.kt}" x="${lp.x}" dy="44">${esc(l.kv)}</tspan><tspan class="ks" x="${lp.x}" dy="34">${esc(l.ks)}</tspan><tspan class="ksr" x="${lp.x}" dy="29">${esc(l.ksrc)}</tspan></text></g>`;
  });
  net.innerHTML=s;
 }
@@ -262,7 +264,7 @@ function showOV(){
  pan.innerHTML=`<div class="ph"><div><div class="k">${OV.k}</div><h2>${OV.h}</h2></div></div><div class="wl">${L.map((l,i)=>`<div class="wr" data-i="${i}" style="animation-delay:${i*.08}s"><img src="${ICON[l.id]}" alt=""><div class="n">${esc(l.n)}</div><div class="d">${esc(l.wl)}</div><div class="v">${esc(l.kv)}</div><span class="chg ${l.kt}">${ar(l.kt)} ${esc(l.wc)}</span></div>`).join('')}</div>`;
 }
 function showL(i){const l=L[i];
- pan.innerHTML=`<div class="ph"><img src="${ICON[l.id]}" alt=""><div><div class="k">${esc(l.n)}</div><div class="pq">${esc(l.pq)}</div><h2>${esc(l.h)}</h2></div></div><div class="rows">${l.r.map(r=>`<div class="row"><div><div class="lab">${esc(r.l)}</div><div class="val${r.vc?' '+r.vc:''}">${esc(r.v)}<small>${esc(r.u)}</small></div><div class="sub">${esc(r.s)}</div></div><div class="ch">${chart(r.ch)}</div><div class="meta"><span class="ty ${r.ty}">${r.ty==='d'?'Dato':r.ty==='v'?'En vivo':r.ty==='p'?'Pronóstico':'Probabilidad'}</span><span class="chg ${r.t==='n'?'':r.t}">${ar(r.t)} ${esc(r.c)}</span><span class="hz">${esc(r.hz)}</span><span class="src">${esc(r.cite)}</span></div></div>`).join('')}</div>`;
+ pan.innerHTML=`<div class="ph"><img src="${ICON[l.id]}" alt=""><div><div class="k">${esc(l.n)}</div><h2>${esc(l.h)}</h2></div></div><div class="rows">${l.r.map(r=>`<div class="row"><div><div class="lab">${esc(r.l)}</div><div class="val${r.vc?' '+r.vc:''}">${esc(r.v)}<small>${esc(r.u)}</small></div><div class="sub">${esc(r.s)}</div></div><div class="ch">${chart(r.ch)}</div><div class="meta"><span class="ty ${r.ty}">${r.ty==='d'?'Dato':r.ty==='v'?'En vivo':r.ty==='p'?'Pronóstico':'Probabilidad'}</span><span class="chg ${r.t==='n'?'':r.t}">${ar(r.t)} ${esc(r.c)}</span><span class="hz">${esc(r.hz)}</span><span class="src">${esc(r.cite)}</span></div></div>`).join('')}</div>`;
 }
 const DUR={ov:11000,l:15000};let cur=-1,t0=0,dur=DUR.ov,paused=false,raf;
 function go(i){cur=i;if(i>=0)rotate(i);drawNet(cur);if(cur<0)showOV();else showL(cur);dur=cur<0?DUR.ov:DUR.l;t0=performance.now();pg.textContent=cur<0?'Pulse integra; las fuentes pronostican':`Siguiente: ${cur<5?L[cur+1].n:'resumen'}`}
