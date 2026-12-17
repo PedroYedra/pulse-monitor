@@ -29,6 +29,7 @@ function off(w,h,f){const o=document.createElement('canvas');o.width=w;o.height=
 const smooth=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const LC={cur:COL.cy,neg:'#7fb2ff',con:COL.vio,mov:COL.amb,pla:COL.ice,inv:COL.mag};
 
+const NASA=c=>T(c,'Imágenes: NASA Earth Observatory / Goddard Space Flight Center · Black Marble (Suomi NPP VIIRS)',1548,884,IN(400,14),'#8b95a3','right');
 /* Regla del Monitor v2: todo lo que se mueve, cambia de tamaño o de color sale de un dato real
    de data.json (actualizar_datos.py). Si falta el dato, ese elemento no se dibuja. */
 const DNR={ // Reuters Institute, Digital News Report 2026: % que confía en la mayoría de las noticias la mayor parte del tiempo
@@ -59,7 +60,7 @@ function Cover(){const S=stars(260,3);
    glow(c,x0,y0,26,LC[ln],al);c.globalAlpha=al;c.fillStyle='#fff';c.beginPath();c.arc(x0,y0,5,0,TAU);c.fill();
    const al2=dir>0?'left':'right',tx=x2+dir*10;T(c,NM[ln],tx,y1-12,AR(700,17),LC[ln],al2);let fs=23;c.font=IN(600,fs);const room=dir>0?1590-tx:tx-10;while(fs>15&&c.measureText(txt).width>room){fs--;c.font=IN(600,fs)}T(c,txt,tx,y1+16,IN(600,fs),'#fff',al2);c.globalAlpha=1}
   T(c,'El pulso del mundo, hoy',56,830,AR(900,46),'#fff');T(c,'Seis lentes · datos de fuentes abiertas · se actualiza cada hora',58,866,IN(400,20),COL.mu);
-  T(c,'Imagen: NASA Earth Observatory',1548,884,IN(400,14),'#5b6574','right',0);
+  NASA(c);
   if(LV.d&&LV.d.generado){c.fillStyle=COL.up;c.globalAlpha=.4+.6*(.5+.5*sin(t*3));c.beginPath();c.arc(1440,846,8,0,TAU);c.fill();c.globalAlpha=1;T(c,'En vivo',1462,854,IN(600,22),COL.wh,'left',0)}}}
 
 /* ---------- Curiosity: visitas reales a Wikipedia por idioma ---------- */
@@ -78,7 +79,7 @@ function Curiosity(){const SH=[['Europa',['de','fr','it'],'alemán, francés e i
   const tr=LV.trend();if(tr){c.fillStyle='rgba(2,8,20,.82)';c.strokeStyle='rgba(60,200,234,.6)';c.lineWidth=1.5;c.beginPath();c.roundRect(56,744,560,112,14);c.fill();c.stroke();
    T(c,'México busca ahora',80,782,IN(600,19),COL.mu,'left',0);T(c,tr.slice(0,34),80,826,AR(800,32),'#fff','left',0);T(c,'Google Trends · en vivo',80,850,IN(400,15),COL.mu,'left',0)}
   head(c,o,'1 de cada 8','personas usa ChatGPT cada semana: 1,000 M','OpenAI, 2026 · latido: visitas a Wikipedia en el idioma de cada región');
-  T(c,'Video: NASA Earth Observatory',1548,884,IN(400,14),'#8b95a3','right')};
+  NASA(c)};
  f.bg=lt=>({el:V.curiosity,w:1280,h:720,z:1.02+.03*(lt%per)/per,a:.9});f.vid=V.curiosity;
  return f}
 
@@ -104,7 +105,7 @@ function Business(){const S=stars(200,8);
    const ly=y+rr+24;T(c,n.n,x,ly,IN(600,Math.round(15+3*s)),'#fff','center');T(c,n.lab,x,ly+24,AR(800,Math.round(17+3*s)),n.c,'center');c.globalAlpha=1}
   const [x0,y0]=Q[0];T(c,'2027: $3.64 bill.',x0,y0+N[0].r+76,AR(700,19),COL.ice,'center');
   T(c,'Tamaño del círculo: gasto 2026 por mercado · velocidad del pulso: su crecimiento',58,872,IN(400,16),COL.mu,'left',0);
-  head(c,o,'+49.5%','crece el gasto mundial en IA; la economía, 3.1%','Gartner, sep 2026 (gasto por mercado) · FMI, 2026')}}
+  head(c,o,'+49.5%','crece el gasto mundial en IA; la economía, 3.1%','Gartner, sep 2026 (gasto por mercado) · FMI, 2026');if(o.bgd)NASA(c)}}
 
 /* ---------- Conversation: confianza por país (Reuters Institute) + temas en vivo (Google Trends) ---------- */
 const ES={'United States of America':'Estados Unidos','Canada':'Canadá','Mexico':'México','Brazil':'Brasil','Argentina':'Argentina','Colombia':'Colombia','Peru':'Perú','Chile':'Chile','Russia':'Rusia','China':'China','India':'India','Australia':'Australia','Germany':'Alemania','France':'Francia','Spain':'España','United Kingdom':'Reino Unido','Nigeria':'Nigeria','South Africa':'Sudáfrica','Egypt':'Egipto','Saudi Arabia':'Arabia Saudita','Japan':'Japón','Indonesia':'Indonesia','Kenya':'Kenia','Turkey':'Turquía','Iran':'Irán','Kazakhstan':'Kazajistán','Algeria':'Argelia','Dem. Rep. Congo':'R. D. Congo','Finland':'Finlandia','Greenland':'Groenlandia','Mongolia':'Mongolia','Venezuela':'Venezuela','Italy':'Italia','Poland':'Polonia','Ukraine':'Ucrania','Pakistan':'Pakistán','Ethiopia':'Etiopía','Philippines':'Filipinas','Norway':'Noruega','Sweden':'Suecia','Thailand':'Tailandia','South Korea':'Corea del Sur','Malaysia':'Malasia','Morocco':'Marruecos','Greece':'Grecia','Hungary':'Hungría','Romania':'Rumania','Portugal':'Portugal'};
@@ -216,7 +217,7 @@ function Research(){const S=stars(160,14),CL=[COL.ice,COL.vio,COL.mag];
    T(c,nfm.format(b.v)+' artículos',X0-132,b.y+22,IN(400,16),COL.mu,'right')});
   if(D){const ai=B.find(b=>b.ai);T(c,'Ranking de ramas por % de los '+nfm.format(D.tot)+' artículos de negocios de '+D.anio,58,222,IN(600,19),COL.cy,'left');
    if(ai)T(c,'La IA ya aparece en '+(ai.pct>=10?ai.pct.toFixed(0):ai.pct.toFixed(1))+'% de los estudios de negocios (atraviesa todas las ramas)',58,884,AR(700,20),COL.cy,'left')}
-  head(c,o,'88%','de las empresas ya usa IA y la investigación en negocios corre tras ella','McKinsey, 2026 · grosor y % = artículos del año por rama de negocios (OpenAlex, en vivo)')}}
+  head(c,o,'88%','de las empresas ya usa IA y la investigación en negocios corre tras ella','McKinsey, 2026 · grosor y % = artículos del año por rama de negocios (OpenAlex, en vivo)');if(o.bgd)NASA(c)}}
 
 /* ---------- runtime ---------- */
 const LENS=[['cur','Human Curiosity Index','¿Qué está despertando la curiosidad de la humanidad?','1,000 M','usan ChatGPT cada semana',0],['neg','Future of Business Tracker','¿Qué tecnologías están ganando relevancia y podrían transformar los negocios?','+49.5%','alza del gasto en IA',0],['con','Global Conversation Index','¿De qué está hablando el mundo?','37%','confían en las noticias',1],['mov','Humanity in Motion','¿Qué está haciendo la humanidad en este momento?','118.2 M','desplazados por la fuerza',1],['pla','Planet Pulse','¿Qué está sucediendo con nuestro planeta?','+1.75 °C','octubre más cálido',1],['inv','Business Research Index','¿Qué está investigando la comunidad académica mundial sobre el futuro de los negocios?','88%','empresas que usan IA',0]];
