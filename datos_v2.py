@@ -73,8 +73,12 @@ def acnur(pedir_json):
 def banco_mundial(pedir_json, indicador, top=15):
     """Un solo año para todos los países: el más reciente con buena cobertura."""
     anio = datetime.now(timezone.utc).year
-    r = pedir_json(f"https://api.worldbank.org/v2/country/all/indicator/{indicador}"
-                   f"?format=json&date={anio - 12}:{anio}&per_page=20000")
+    url = (f"https://api.worldbank.org/v2/country/all/indicator/{indicador}"
+           f"?format=json&date={anio - 12}:{anio}&per_page=20000")
+    try:
+        r = pedir_json(url, timeout=120)
+    except Exception:
+        r = pedir_json(url, timeout=120)  # un segundo intento: a veces tarda
     filas = r[1] if isinstance(r, list) and len(r) > 1 and r[1] else []
     por_anio = {}
     for f in filas:
@@ -167,21 +171,59 @@ def gistemp(pedir):
             "zonas": [[z, f(zr[z])] for z in ZONAS]}
 
 
+def gistemp_malla(pedir):
+    """Anomalía anual por celda de 2°×2° (NASA GISTEMP v4, 1200 km), último año completo.
+
+    Regresa una malla de 90 filas (de 89°S a 89°N) por 180 columnas (de 179°O a 179°E),
+    en décimas de °C respecto a 1951-1980; None donde no hay dato.
+    """
+    import gzip
+    import os
+    import tempfile
+    import netCDF4  # se instala en el workflow (pip install netCDF4)
+    import numpy as np
+    crudo = pedir("https://data.giss.nasa.gov/pub/gistemp/gistemp1200_GHCNv4_ERSSTv5.nc.gz", timeout=180)
+    ruta = os.path.join(tempfile.mkdtemp(), "gistemp.nc")
+    with open(ruta, "wb") as f:
+        f.write(gzip.decompress(crudo))
+    ds = netCDF4.Dataset(ruta)
+    t = ds.variables["time"]
+    fechas = netCDF4.num2date(t[:], t.units)
+    anios = np.array([d.year for d in fechas])
+    completos = [y for y in sorted(set(anios.tolist())) if (anios == y).sum() == 12]
+    anio = completos[-1]
+    v = ds.variables["tempanomaly"][np.where(anios == anio)[0], :, :]  # enmascarado donde falta
+    validos = np.ma.count(v, axis=0)
+    media = np.ma.mean(v, axis=0)
+    lat, lon = ds.variables["lat"][:].tolist(), ds.variables["lon"][:].tolist()
+    filas = []
+    for i in range(media.shape[0]):
+        fila = []
+        for j in range(media.shape[1]):
+            x = media[i, j]
+            fila.append(None if validos[i, j] < 9 or np.ma.is_masked(x) else int(round(float(x) * 10)))
+        filas.append(fila)
+    ds.close()
+    return {"ok": True, "actualizado": _ahora(), "anio": int(anio), "base": "1951-1980",
+            "lat0": lat[0], "lon0": lon[0], "paso": 2, "decimas": filas}
+
+
 # ---------- Wikipedia por idioma ----------
 IDIOMAS = ["en", "de", "fr", "it", "ar", "hi", "ko"]
 PORTADAS = {"Main_Page", "Wikipedia:Hauptseite", "Wikipédia:Accueil_principal", "Pagina_principale",
             "الصفحة_الرئيسية", "الصفحة_الرئيسة", "मुखपृष्ठ", "대문", "-"}
 
 
-def _reintentar(fn, veces=3):
+def _reintentar(fn, veces=4):
     import time
     for k in range(veces):
+        time.sleep(1.5)  # Wikimedia limita consultas seguidas (error 429)
         try:
             return fn()
         except Exception:
             if k == veces - 1:
                 raise
-            time.sleep(3 * (k + 1))
+            time.sleep(8 * (k + 1))
 
 
 def wiki_idiomas(pedir_json):
