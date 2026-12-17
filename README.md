@@ -28,3 +28,12 @@ Las llaves viven solo en GitHub Secrets; nunca en la página.
 - Google. Google Trends: https://trends.google.com/trending?geo=MX
 - Electricity Maps: https://app.electricitymaps.com/map
 - OpenSky Network: https://opensky-network.org
+
+## Versión 2 (escenas)
+
+La carpeta `v2/` es un diseño alterno del Monitor. Tiene un índice sobre la "línea de vida" y una escena animada por lente. Se publica junto a la versión actual, en `/v2/` (por ejemplo `https://pedroyedra.github.io/pulse-monitor/v2/`), y usa el mismo `data.json`. La versión actual no cambia.
+
+- `v2/index.html` y `v2/app.js`: la página a 1920×1080, que se ajusta a cualquier pantalla.
+- `v2/media/`: clips y cuadros del video "Earth at Night" de la NASA (NASA Earth Observatory), sin audio.
+- `v2/icons/`: íconos de los lentes y de Humanity in Motion.
+- Para ver un solo lente, agrega al final de la dirección `#cover`, `#cur`, `#neg`, `#con`, `#mov`, `#pla` o `#inv`.

@@ -25,6 +25,11 @@ def main():
     salida.write_text(html, encoding="utf-8")
     for extra in ("mundo.mp4", "mundo-poster.jpg"):  # video del mundo, junto a la página
         (salida.parent / extra).write_bytes((AQUI / "assets" / extra).read_bytes())
+    # Versión 2 (diseño con escenas): se copia tal cual a /v2/, junto a la versión actual
+    import shutil
+    v2 = AQUI / "v2"
+    if v2.is_dir():
+        shutil.copytree(v2, salida.parent / "v2", dirs_exist_ok=True)
     print("Escrito", salida)
 
 
