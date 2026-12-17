@@ -37,3 +37,7 @@ La carpeta `v2/` es un diseño alterno del Monitor. Tiene un índice sobre la "l
 - `v2/media/`: clips y cuadros del video "Earth at Night" de la NASA (NASA Earth Observatory), sin audio.
 - `v2/icons/`: íconos de los lentes y de Humanity in Motion.
 - Para ver un solo lente, agrega al final de la dirección `#cover`, `#cur`, `#neg`, `#con`, `#mov`, `#pla` o `#inv`.
+
+## Monitor v2 (`/v2/`)
+
+Regla: todo lo que se mueve, cambia de tamaño o de color sale de un dato real de `data.json`; si falta el dato, ese elemento no se dibuja. `datos_v2.py` junta las fuentes de las escenas (ACNUR, Banco Mundial, Banxico remesas, NOAA CO₂, NASA GISTEMP, Wikipedia por idioma, Google Trends por país, OpenAlex por subcampo); `paises.py` ubica cada país en el mapa. Las fuentes anuales y mensuales se consultan una vez al día.
