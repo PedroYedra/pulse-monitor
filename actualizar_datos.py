@@ -27,7 +27,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-UA = "TecWorldPulseMonitor/1.0 (uso no comercial)"
+UA = "TecWorldPulseMonitor/1.0 (uso no comercial; +https://github.com/PedroYedra/pulse-monitor)"
 HIST_MAX = 24  # puntos horarios que se guardan para las gráficas
 
 
@@ -43,8 +43,8 @@ def pedir(url, headers=None, data=None, timeout=40):
         return r.read()
 
 
-def pedir_json(url, headers=None, data=None):
-    return json.loads(pedir(url, headers, data).decode("utf-8"))
+def pedir_json(url, headers=None, data=None, timeout=40):
+    return json.loads(pedir(url, headers, data, timeout).decode("utf-8"))
 
 
 def num_trafico(txt):
@@ -475,6 +475,7 @@ def main():
         "remesas": diario("remesas", lambda: v2.remesas(pedir_json, bx), previo),
         "co2": diario("co2", lambda: v2.co2(pedir), previo),
         "gistemp": diario("gistemp", lambda: v2.gistemp(pedir), previo),
+        "gistemp_malla": diario("gistemp_malla", lambda: v2.gistemp_malla(pedir), previo),
         "wiki_idiomas": diario("wiki_idiomas", lambda: v2.wiki_idiomas(pedir_json), previo, horas=3, requiere="parcial"),
         "trends_paises": correr("trends_paises", lambda: v2.trends_paises(pedir), previo),
         "openalex_subcampos": diario("openalex_subcampos", lambda: v2.openalex_subcampos(pedir_json, oak), previo),
@@ -495,10 +496,10 @@ def main():
     print("Banxico FIX:", bx.get("fecha"), bx.get("ultimo"), len(bx.get("serie") or []), "días")
     print("Metaculus:", datos["metaculus"].get("agi"), datos["metaculus"].get("recesion"), datos["metaculus"].get("error", ""))
     print("Polymarket:", datos["polymarket"].get("agi"), datos["polymarket"].get("recesion"))
-    for k in ("acnur", "migrantes", "turistas", "remesas", "co2", "gistemp", "wiki_idiomas", "trends_paises", "openalex_subcampos"):
+    for k in ("acnur", "migrantes", "turistas", "remesas", "co2", "gistemp", "gistemp_malla", "wiki_idiomas", "trends_paises", "openalex_subcampos"):
         x = datos[k]
         print(f"v2 {k}:", "OK" if x.get("ok") else "FALLÓ " + str(x.get("error")), json.dumps(
-            {kk: vv for kk, vv in x.items() if kk not in ("flujos", "internos", "anual", "historia", "meses")}, ensure_ascii=False)[:600])
+            {kk: vv for kk, vv in x.items() if kk not in ("flujos", "internos", "anual", "historia", "meses", "decimas")}, ensure_ascii=False)[:600])
     print("v2 aviones en muestra:", len(o.get("muestra") or []), "· sismos con coordenadas:", len(q.get("puntos") or []))
     print("OpenSky: México", o.get("mexico"), "· mundo", o.get("mundo"), "· con llave", o.get("con_llave"), "·", len(o.get("historia") or []), "puntos")
 

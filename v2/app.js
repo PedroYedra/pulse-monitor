@@ -167,7 +167,7 @@ function Motion(){const bg=off(1600,900,g=>{g.fillStyle='#02050b';g.fillRect(0,0
 function Planet(){const S=stars(240,12);
  const ZB=la=>la>=64?0:la>=44?1:la>=24?2:la>=0?3:la>=-24?4:la>=-44?5:la>=-64?6:7;
  const cA=a=>a<0?mix('#3a6fd8','#9fe8ff',Math.max(0,1+a/.6)):a<1?mix('#9fe8ff','#ffb547',a):mix('#ffb547','#ff6b5e',Math.min(1,a-1));
- const DOT=memo(d=>{const z=d.gistemp&&d.gistemp.zonas;return G2.map(([lo,la])=>[lo*D2R,la*D2R,z?cA(z[ZB(la)][1]):COL.ice])});
+ const DOT=memo(d=>{const m=d.gistemp_malla,z=d.gistemp&&d.gistemp.zonas;return G2.map(([lo,la])=>{let a=null;if(m&&m.decimas){const i=Math.round((la-m.lat0)/m.paso),j=Math.round((lo-m.lon0)/m.paso),r=m.decimas[Math.max(0,Math.min(m.decimas.length-1,i))];const v=r&&r[Math.max(0,Math.min(r.length-1,j))];if(v!=null)a=v/10}if(a==null&&z)a=z[ZB(la)][1];return [lo*D2R,la*D2R,a==null?COL.ice:cA(a)]})});
  const CO=memo(d=>{const m=d.co2&&d.co2.meses;if(!m||m.length<12)return null;const y=m.slice(-12),vs=y.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs);return {y,lo,hi,ult:d.co2.ultimo}});
  const QK=memo(d=>{const p=d.sismos&&d.sismos.puntos;return p?p.filter(x=>x[2]>=4.5||x[4]).map(([lo,la,mg,tm,mx])=>[lo*D2R,la*D2R,mg,hsh(tm||lo),mx]):[]});
  return function(c,t,o){c.fillStyle='#000';c.fillRect(0,0,1600,900);drawStars(c,S,t);
@@ -186,7 +186,8 @@ function Planet(){const S=stars(240,12);
    T(c,'el halo respira con los últimos 12 meses medidos: '+ym(co.y[mi][0]),cx+R*1.05,cy-R*.9+48,IN(400,15),COL.mu)}
   const gs=ok('gistemp');if(gs&&gs.anual&&gs.anual.length){const A=gs.anual,w=1484/A.length;A.forEach(([,v],i)=>{c.fillStyle=cA(v);c.fillRect(58+i*w,840,w+.5,22)});const L=A[A.length-1];
    T(c,String(A[0][0]),58,884,IN(500,15),COL.mu,'left',0);T(c,L[0]+' · '+(L[1]>0?'+':'')+L[1].toFixed(2)+' °C',1542,884,IN(700,15),COL.dn,'right',0);T(c,'Una franja por año: temperatura global vs 1951–1980 (NASA GISTEMP)',800,884,IN(400,15),COL.mu,'center',0);
-   T(c,'Color de cada punto: cuánto se calentó su franja de latitud en '+gs.zonas_anio+' (NASA)',58,226,IN(400,18),COL.mu)}
+   const mm=ok('gistemp_malla');T(c,mm?'Color de cada punto: cuánto se calentó ese lugar en '+mm.anio+' vs 1951–1980 (NASA)':'Color de cada punto: cuánto se calentó su franja de latitud en '+gs.zonas_anio+' (NASA)',58,226,IN(400,18),COL.mu);
+   [-0.5,0,1,2,3].forEach((v,i)=>{const x=58+i*62;c.fillStyle=cA(v);c.fillRect(x,276,54,10);T(c,(v>0?'+':'')+v+' °C',x+27,304,IN(500,13),COL.mu,'center',0)})}
   if((QK()||[]).length)T(c,'Ondas: sismos reales de los últimos 7 días (M4.5+ en el mundo, todos en México) · USGS',58,250,IN(400,16),COL.amb);
   head(c,o,'+1.75 °C','el octubre más cálido jamás registrado','Copernicus, 2026 · NASA · NOAA · USGS en vivo','#ff6b5e')}}
 
