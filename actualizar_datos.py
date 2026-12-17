@@ -143,6 +143,19 @@ def opensky_token(cid, secreto):
     return r.get("access_token")
 
 
+def muestra_aviones(estados, n=2500):
+    """Muestra pareja de aviones en el aire: [lon, lat, rumbo, velocidad m/s]."""
+    vivos = [e for e in (estados or []) if len(e) > 10 and not e[8]
+             and e[5] is not None and e[6] is not None and e[10] is not None and e[9]]
+    paso = max(1, len(vivos) / n)
+    out, i = [], 0.0
+    while int(i) < len(vivos) and len(out) < n:
+        e = vivos[int(i)]
+        out.append([round(e[5], 2), round(e[6], 2), round(e[10]), round(e[9])])
+        i += paso
+    return out
+
+
 def en_el_aire(estados):
     # índice 8 = on_ground en la respuesta de /states/all
     return sum(1 for s in (estados or []) if len(s) > 8 and not s[8])
@@ -162,6 +175,8 @@ def opensky(cid, secreto):
     try:
         mundo = pedir_json(base, h)
         out["mundo"] = en_el_aire(mundo.get("states"))
+        out["muestra"] = muestra_aviones(mundo.get("states"))  # para el Monitor v2
+        out["muestra_t"] = mundo.get("time")
     except Exception as e:  # el total mundial es opcional
         out["aviso_mundo"] = str(e)[:200]
     return out
@@ -254,8 +269,24 @@ def sismos():
         if 0 <= k < 7:
             dias[6 - k] += 1
     mayor = max(ev, key=lambda e: e["mag"] or 0) if ev else None
+    # Monitor v2: coordenadas reales (México M2.5+ y mundo M4.5+, últimos 7 días)
+    puntos = {}
+    def poner(f, mx):
+        p, g = f.get("properties", {}), (f.get("geometry") or {}).get("coordinates") or []
+        if len(g) >= 2 and p.get("mag") is not None:
+            puntos[f.get("id")] = [round(g[0], 2), round(g[1], 2), p["mag"], p.get("time"), 1 if mx else 0]
+    for f in r.get("features", []):
+        if "Mexico" in ((f.get("properties") or {}).get("place") or ""):
+            poner(f, True)
+    try:
+        w = pedir_json("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson")
+        for f in w.get("features", []):
+            if f.get("id") not in puntos:
+                poner(f, False)
+    except Exception as e:
+        print("[sismos] sin mundo M4.5+:", e, file=sys.stderr)
     return {"ok": True, "actualizado": ahora(), "total": len(ev), "ultimas_24h": dias[6],
-            "por_dia": dias, "mayor": mayor}
+            "por_dia": dias, "mayor": mayor, "puntos": sorted(puntos.values(), key=lambda x: x[3] or 0)}
 
 
 # ---------- OpenAlex ----------
@@ -399,6 +430,18 @@ def correr(nombre, fn, previo):
         return viejo
 
 
+def diario(nombre, fn, previo, horas=20):
+    """Fuentes anuales o mensuales: se consultan como máximo una vez cada `horas`."""
+    viejo = previo.get(nombre) or {}
+    try:
+        t = datetime.fromisoformat(str(viejo.get("actualizado", "")).replace("Z", "+00:00"))
+        if viejo.get("ok") and (datetime.now(timezone.utc) - t).total_seconds() < horas * 3600:
+            return viejo
+    except ValueError:
+        pass
+    return correr(nombre, fn, previo)
+
+
 def main():
     salida = sys.argv[1] if len(sys.argv) > 1 else "data.json"
     previo = leer_previo(os.environ.get("PREV_URL", "").strip())
@@ -421,6 +464,21 @@ def main():
         "polymarket": correr("polymarket", polymarket, previo),
         "banxico": correr("banxico", lambda: banxico(os.environ.get("BANXICO_TOKEN", "").strip()), previo),
     }
+    # Monitor v2: fuentes de las escenas (todas con dato real)
+    import datos_v2 as v2
+    bx = os.environ.get("BANXICO_TOKEN", "").strip()
+    oak = os.environ.get("OPENALEX_API_KEY", "").strip()
+    datos.update({
+        "acnur": diario("acnur", lambda: v2.acnur(pedir_json), previo),
+        "migrantes": diario("migrantes", lambda: v2.banco_mundial(pedir_json, "SM.POP.TOTL"), previo),
+        "turistas": diario("turistas", lambda: v2.banco_mundial(pedir_json, "ST.INT.ARVL"), previo),
+        "remesas": diario("remesas", lambda: v2.remesas(pedir_json, bx), previo),
+        "co2": diario("co2", lambda: v2.co2(pedir), previo),
+        "gistemp": diario("gistemp", lambda: v2.gistemp(pedir), previo),
+        "wiki_idiomas": diario("wiki_idiomas", lambda: v2.wiki_idiomas(pedir_json), previo, horas=3),
+        "trends_paises": correr("trends_paises", lambda: v2.trends_paises(pedir), previo),
+        "openalex_subcampos": diario("openalex_subcampos", lambda: v2.openalex_subcampos(pedir_json, oak), previo),
+    })
     # Si OpenSky falló, conserva su serie vieja tal cual.
     with open(salida, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, indent=1)
@@ -437,6 +495,11 @@ def main():
     print("Banxico FIX:", bx.get("fecha"), bx.get("ultimo"), len(bx.get("serie") or []), "días")
     print("Metaculus:", datos["metaculus"].get("agi"), datos["metaculus"].get("recesion"), datos["metaculus"].get("error", ""))
     print("Polymarket:", datos["polymarket"].get("agi"), datos["polymarket"].get("recesion"))
+    for k in ("acnur", "migrantes", "turistas", "remesas", "co2", "gistemp", "wiki_idiomas", "trends_paises", "openalex_subcampos"):
+        x = datos[k]
+        print(f"v2 {k}:", "OK" if x.get("ok") else "FALLÓ " + str(x.get("error")), json.dumps(
+            {kk: vv for kk, vv in x.items() if kk not in ("flujos", "internos", "anual", "historia", "meses")}, ensure_ascii=False)[:600])
+    print("v2 aviones en muestra:", len(o.get("muestra") or []), "· sismos con coordenadas:", len(q.get("puntos") or []))
     print("OpenSky: México", o.get("mexico"), "· mundo", o.get("mundo"), "· con llave", o.get("con_llave"), "·", len(o.get("historia") or []), "puntos")
 
 
